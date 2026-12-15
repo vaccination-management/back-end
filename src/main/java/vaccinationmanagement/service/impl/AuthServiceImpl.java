@@ -15,7 +15,7 @@ import vaccinationmanagement.entity.RefreshToken;
 import vaccinationmanagement.entity.TaiKhoan;
 import vaccinationmanagement.entity.VaiTro;
 import vaccinationmanagement.entity.enumeration.TrangThaiTaiKhoan;
-import vaccinationmanagement.exception.BadRequestException;
+import vaccinationmanagement.exception.ConflictException;
 import vaccinationmanagement.exception.ForbiddenException;
 import vaccinationmanagement.exception.ResourceNotFoundException;
 import vaccinationmanagement.exception.UnauthorizedException;
@@ -58,7 +58,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (taiKhoanRepository.existsByTenDangNhap(request.tenDangNhap())) {
-            throw new BadRequestException("Tên đăng nhập đã tồn tại");
+            throw new ConflictException("Tên đăng nhập đã tồn tại");
         }
         VaiTro vaiTroNguoiDung = vaiTroRepository.findByTenVaiTro(RoleNames.NGUOI_DUNG)
                 .orElseThrow(() -> new IllegalStateException("Role " + RoleNames.NGUOI_DUNG + " is missing"));

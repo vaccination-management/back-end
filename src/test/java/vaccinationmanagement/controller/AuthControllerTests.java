@@ -64,13 +64,13 @@ class AuthControllerTests {
     }
 
     @Test
-    void registerWithExistingUsernameReturnsBadRequest() throws Exception {
+    void registerWithExistingUsernameReturnsConflict() throws Exception {
         register(USERNAME);
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson(USERNAME)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Tên đăng nhập đã tồn tại"));
     }
 
