@@ -32,3 +32,12 @@ app:
     refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:7d}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    persist-authorization: true
+    tags-sorter: alpha
