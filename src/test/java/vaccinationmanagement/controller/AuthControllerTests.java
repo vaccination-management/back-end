@@ -45,20 +45,26 @@ class AuthControllerTests {
     private PasswordEncoder passwordEncoder;
 
     @Test
-    void registerReturnsTokensThatCanAccessProtectedEndpoint() throws Exception {
-        MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
+    void registerReturnsAccountInfoWithoutTokens() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson(USERNAME)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.accessToken").isNotEmpty())
-                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
-                .andExpect(jsonPath("$.taiKhoan.tenDangNhap").value(USERNAME))
-                .andExpect(jsonPath("$.taiKhoan.tenVaiTro").value(RoleNames.NGUOI_DUNG))
-                .andReturn();
+                .andExpect(jsonPath("$.maTaiKhoan").isNumber())
+                .andExpect(jsonPath("$.tenDangNhap").value(USERNAME))
+                .andExpect(jsonPath("$.tenVaiTro").value(RoleNames.NGUOI_DUNG))
+                .andExpect(jsonPath("$.trangThai").value("HOAT_DONG"))
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist());
+    }
+
+    @Test
+    void accessTokenFromLoginCanAccessProtectedEndpoint() throws Exception {
+        register(USERNAME);
+        String accessToken = read(login(USERNAME), "$.accessToken");
 
         mockMvc.perform(get("/api/v1/auth/me")
-                        .header("Authorization", "Bearer " + read(result, "$.accessToken")))
+                        .header("Authorization", "Bearer " + accessToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tenDangNhap").value(USERNAME));
     }
@@ -139,7 +145,8 @@ class AuthControllerTests {
 
     @Test
     void refreshTokenIsRotatedAndReuseRevokesAllSessions() throws Exception {
-        String firstRefreshToken = read(register(USERNAME), "$.refreshToken");
+        register(USERNAME);
+        String firstRefreshToken = read(login(USERNAME), "$.refreshToken");
 
         MvcResult refreshed = mockMvc.perform(post("/api/v1/auth/refresh-token")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -163,7 +170,8 @@ class AuthControllerTests {
 
     @Test
     void logoutRevokesRefreshToken() throws Exception {
-        String refreshToken = read(register(USERNAME), "$.refreshToken");
+        register(USERNAME);
+        String refreshToken = read(login(USERNAME), "$.refreshToken");
 
         mockMvc.perform(post("/api/v1/auth/logout")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -176,11 +184,18 @@ class AuthControllerTests {
                 .andExpect(status().isUnauthorized());
     }
 
-    private MvcResult register(String username) throws Exception {
-        return mockMvc.perform(post("/api/v1/auth/register")
+    private void register(String username) throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registerJson(username)))
-                .andExpect(status().isCreated())
+                .andExpect(status().isCreated());
+    }
+
+    private MvcResult login(String username) throws Exception {
+        return mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginJson(username, PASSWORD)))
+                .andExpect(status().isOk())
                 .andReturn();
     }
 

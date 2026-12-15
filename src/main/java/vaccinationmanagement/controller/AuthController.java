@@ -23,7 +23,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+    public TaiKhoanResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
     }
 

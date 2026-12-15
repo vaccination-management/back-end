@@ -8,7 +8,7 @@ import vaccinationmanagement.dto.response.TaiKhoanResponse;
 
 public interface AuthService {
 
-    AuthResponse register(RegisterRequest request);
+    TaiKhoanResponse register(RegisterRequest request);
 
     AuthResponse login(LoginRequest request);
 

@@ -56,7 +56,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public AuthResponse register(RegisterRequest request) {
+    public TaiKhoanResponse register(RegisterRequest request) {
         if (taiKhoanRepository.existsByTenDangNhap(request.tenDangNhap())) {
             throw new ConflictException("Tên đăng nhập đã tồn tại");
         }
@@ -79,7 +79,7 @@ public class AuthServiceImpl implements AuthService {
                 .soDienThoai(request.soDienThoai())
                 .build());
 
-        return issueTokens(taiKhoan);
+        return TaiKhoanResponse.fromEntity(taiKhoan);
     }
 
     @Override
