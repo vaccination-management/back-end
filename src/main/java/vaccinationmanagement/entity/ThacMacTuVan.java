@@ -1,0 +1,41 @@
+package vaccinationmanagement.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "thac_mac_tu_van")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ThacMacTuVan {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ma_cau_hoi")
+    private Long maCauHoi;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_nguoi_dung")
+    private NguoiDung nguoiDung;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_nhan_vien")
+    private NhanVien nhanVien;
+
+    @Column(name = "email", length = 100)
+    private String email;
+
+    @Column(name = "noi_dung_cau_hoi", length = 2000)
+    private String noiDungCauHoi;
+
+    @Column(name = "noi_dung_tra_loi", length = 2000)
+    private String noiDungTraLoi;
+
+    @Column(name = "ngay_tao")
+    private LocalDateTime ngayTao;
+}
