@@ -1,24 +1,38 @@
 package vaccinationmanagement.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vaccinationmanagement.config.PasswordResetProperties;
+import vaccinationmanagement.dto.request.CreateCustomerAccountRequest;
 import vaccinationmanagement.dto.request.NguoiDungRequest;
 import vaccinationmanagement.dto.response.NguoiDungResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.entity.NguoiDung;
 import vaccinationmanagement.entity.TaiKhoan;
+import vaccinationmanagement.entity.VaiTro;
+import vaccinationmanagement.entity.enumeration.TrangThaiTaiKhoan;
 import vaccinationmanagement.exception.ConflictException;
 import vaccinationmanagement.exception.ResourceNotFoundException;
+import vaccinationmanagement.mail.CustomerAccountCreatedEvent;
 import vaccinationmanagement.repository.NguoiDungRepository;
 import vaccinationmanagement.repository.PasswordResetTokenRepository;
 import vaccinationmanagement.repository.RefreshTokenRepository;
+import vaccinationmanagement.repository.TaiKhoanRepository;
+import vaccinationmanagement.repository.VaiTroRepository;
+import vaccinationmanagement.security.RoleNames;
+import vaccinationmanagement.security.SecureTokenGenerator;
 import vaccinationmanagement.service.CustomerService;
+import vaccinationmanagement.service.support.PasswordResetLinkIssuer;
 import vaccinationmanagement.service.support.QuerySupport;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -28,8 +42,15 @@ public class CustomerServiceImpl implements CustomerService {
     private static final String DUPLICATE_PHONE = "Số điện thoại đã được sử dụng";
 
     private final NguoiDungRepository nguoiDungRepository;
+    private final TaiKhoanRepository taiKhoanRepository;
+    private final VaiTroRepository vaiTroRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final SecureTokenGenerator tokenGenerator;
+    private final PasswordResetLinkIssuer passwordResetLinkIssuer;
+    private final PasswordResetProperties passwordResetProperties;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -85,6 +106,41 @@ public class CustomerServiceImpl implements CustomerService {
             refreshTokenRepository.revokeAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
             passwordResetTokenRepository.invalidateAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
         }
+    }
+
+    @Override
+    @Transactional
+    public NguoiDungResponse createCustomerAccount(Long maNguoiDung, CreateCustomerAccountRequest request) {
+        NguoiDung nguoiDung = findCustomerById(maNguoiDung);
+        if (nguoiDung.getTaiKhoan() != null) {
+            throw new ConflictException("Khách hàng đã có tài khoản");
+        }
+        String tenDangNhap = request.tenDangNhap().trim();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (taiKhoanRepository.existsByTenDangNhap(tenDangNhap)) {
+            throw new ConflictException("Tên đăng nhập đã tồn tại");
+        }
+        if (taiKhoanRepository.existsByEmail(email)) {
+            throw new ConflictException("Email đã được sử dụng");
+        }
+        VaiTro vaiTroNguoiDung = vaiTroRepository.findByTenVaiTro(RoleNames.NGUOI_DUNG)
+                .orElseThrow(() -> new IllegalStateException("Role " + RoleNames.NGUOI_DUNG + " is missing"));
+
+        TaiKhoan taiKhoan = taiKhoanRepository.save(TaiKhoan.builder()
+                .vaiTro(vaiTroNguoiDung)
+                .tenDangNhap(tenDangNhap)
+                .email(email)
+                .matKhau(passwordEncoder.encode(tokenGenerator.generate()))
+                .trangThai(TrangThaiTaiKhoan.HOAT_DONG)
+                .build());
+        nguoiDung.setTaiKhoan(taiKhoan);
+
+        Duration validity = passwordResetProperties.accountSetupExpiration();
+        String setupLink = passwordResetLinkIssuer.issuePasswordResetLink(taiKhoan, validity);
+        eventPublisher.publishEvent(new CustomerAccountCreatedEvent(
+                email, nguoiDung.getHoTen(), tenDangNhap, setupLink, validity));
+
+        return NguoiDungResponse.fromEntity(nguoiDung);
     }
 
     private NguoiDung findCustomerById(Long maNguoiDung) {

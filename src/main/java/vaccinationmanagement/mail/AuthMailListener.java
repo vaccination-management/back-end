@@ -6,6 +6,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
@@ -39,6 +40,26 @@ public class AuthMailListener {
 
     @Async
     @TransactionalEventListener
+    public void onCustomerAccountCreated(CustomerAccountCreatedEvent event) {
+        String hieuLuc = formatValidity(event.validity());
+        try {
+            emailService.sendTemplate(
+                    event.email(),
+                    "Tài khoản tiêm chủng của bạn đã được tạo",
+                    "mail/account-created",
+                    "Đặt mật khẩu để bắt đầu sử dụng tài khoản. Liên kết có hiệu lực trong " + hieuLuc + ".",
+                    Map.of(
+                            "hoTen", event.hoTen(),
+                            "tenDangNhap", event.tenDangNhap(),
+                            "setupLink", event.setupLink(),
+                            "hieuLuc", hieuLuc));
+        } catch (Exception e) {
+            log.error("Could not send account created email to {}", event.email(), e);
+        }
+    }
+
+    @Async
+    @TransactionalEventListener
     public void onPasswordChanged(PasswordChangedEvent event) {
         try {
             emailService.sendTemplate(
@@ -54,5 +75,10 @@ public class AuthMailListener {
         } catch (Exception e) {
             log.error("Could not send password changed email to {}", event.email(), e);
         }
+    }
+
+    private static String formatValidity(Duration validity) {
+        long minutes = validity.toMinutes();
+        return minutes % 60 == 0 ? (minutes / 60) + " giờ" : minutes + " phút";
     }
 }

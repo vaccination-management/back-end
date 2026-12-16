@@ -5,7 +5,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.util.UriComponentsBuilder;
 import vaccinationmanagement.config.PasswordResetProperties;
 import vaccinationmanagement.dto.request.ChangePasswordRequest;
 import vaccinationmanagement.dto.request.ForgotPasswordRequest;
@@ -27,6 +26,7 @@ import vaccinationmanagement.repository.RefreshTokenRepository;
 import vaccinationmanagement.repository.TaiKhoanRepository;
 import vaccinationmanagement.security.SecureTokenGenerator;
 import vaccinationmanagement.service.PasswordService;
+import vaccinationmanagement.service.support.PasswordResetLinkIssuer;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -45,6 +45,7 @@ public class PasswordServiceImpl implements PasswordService {
     private final PasswordEncoder passwordEncoder;
     private final SecureTokenGenerator tokenGenerator;
     private final PasswordResetProperties passwordResetProperties;
+    private final PasswordResetLinkIssuer passwordResetLinkIssuer;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -98,22 +99,8 @@ public class PasswordServiceImpl implements PasswordService {
     }
 
     private void issueResetToken(TaiKhoan taiKhoan) {
-        passwordResetTokenRepository.invalidateAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
-
-        String rawToken = tokenGenerator.generate();
-        LocalDateTime now = LocalDateTime.now();
-        passwordResetTokenRepository.save(PasswordResetToken.builder()
-                .taiKhoan(taiKhoan)
-                .tokenHash(tokenGenerator.hash(rawToken))
-                .thoiGianTao(now)
-                .thoiGianHetHan(now.plus(passwordResetProperties.expiration()))
-                .daSuDung(false)
-                .build());
-
-        String resetLink = UriComponentsBuilder.fromUriString(passwordResetProperties.url())
-                .queryParam("token", rawToken)
-                .build()
-                .toUriString();
+        String resetLink = passwordResetLinkIssuer.issuePasswordResetLink(
+                taiKhoan, passwordResetProperties.expiration());
 
         eventPublisher.publishEvent(new PasswordResetRequestedEvent(
                 taiKhoan.getEmail(),
