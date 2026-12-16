@@ -66,7 +66,7 @@ class AccountControllerTests {
     void setUp() {
         admin = createAccount("junit_acc_admin", RoleNames.ADMIN);
         customer = createAccount("junit_acc_customer", RoleNames.NGUOI_DUNG);
-        staff = createAccount("junit_acc_staff", RoleNames.NHAN_VIEN);
+        staff = createAccount("junit_acc_staff", RoleNames.NV_Y_TE);
         nguoiDungRepository.save(NguoiDung.builder()
                 .taiKhoan(customer)
                 .hoTen("Khách Hàng Tìm Kiếm")
@@ -138,7 +138,7 @@ class AccountControllerTests {
         mockMvc.perform(get("/api/v1/accounts/{id}", staff.getMaTaiKhoan())
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.tenVaiTro").value(RoleNames.NHAN_VIEN))
+                .andExpect(jsonPath("$.tenVaiTro").value(RoleNames.NV_Y_TE))
                 .andExpect(jsonPath("$.hoTen").value("Nhân Viên Kiểm Thử"))
                 .andExpect(jsonPath("$.maNhanVien").isNumber())
                 .andExpect(jsonPath("$.matKhau").doesNotExist());
@@ -218,7 +218,7 @@ class AccountControllerTests {
 
     @Test
     void customerAccountCannotGetStaffRole() throws Exception {
-        Long staffRoleId = vaiTroRepository.findByTenVaiTro(RoleNames.NHAN_VIEN).orElseThrow().getMaVaiTro();
+        Long staffRoleId = vaiTroRepository.findByTenVaiTro(RoleNames.NV_Y_TE).orElseThrow().getMaVaiTro();
 
         mockMvc.perform(patch("/api/v1/accounts/{id}/role", customer.getMaTaiKhoan())
                         .header("Authorization", "Bearer " + adminToken)
@@ -229,7 +229,7 @@ class AccountControllerTests {
 
     @Test
     void adminCannotChangeOwnRole() throws Exception {
-        Long staffRoleId = vaiTroRepository.findByTenVaiTro(RoleNames.NHAN_VIEN).orElseThrow().getMaVaiTro();
+        Long staffRoleId = vaiTroRepository.findByTenVaiTro(RoleNames.NV_Y_TE).orElseThrow().getMaVaiTro();
 
         mockMvc.perform(patch("/api/v1/accounts/{id}/role", admin.getMaTaiKhoan())
                         .header("Authorization", "Bearer " + adminToken)

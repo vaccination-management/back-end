@@ -19,7 +19,8 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - `application.yml` imports `.env` from project root (`spring.config.import: optional:file:.env[.properties]`). `.env` is gitignored; never commit or print secret values.
 - Required: `DB_PASSWORD`, `JWT_SECRET` (base64, ≥32 bytes). Mail: `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail App Password), `FRONTEND_URL`.
 - `.env` is read as ISO-8859-1: keep Vietnamese values in `application.yml` defaults, not in `.env`.
-- Seed data: `src/main/resources/db/seed_data.sql` (all passwords `123456`, BCrypt). Run once with `sqlcmd ... -f 65001`; script sets `QUOTED_IDENTIFIER ON` (needed for filtered unique indexes).
+- Seed data: `src/main/resources/db/seed_data.sql` (all passwords `123456`, BCrypt; one account per role: `admin`, `nv.lan` y tế, `nv.minh` kho, `nv.tuan` tài chính, `nv.hoa` hỗ trợ, customers `an.nguyen`…). Run once on an empty DB after the app has created the tables, with `sqlcmd ... -f 65001`; script sets `QUOTED_IDENTIFIER ON` (needed for filtered unique indexes).
+- Data changes Hibernate can't do (renames, moves, drops) go in an idempotent script in `src/main/resources/db/` (e.g. `migration_srs_foundation.sql`), run manually after starting the app once.
 
 ## Layout (`src/main/java/vaccinationmanagement`)
 - `entity/` 20 ERD tables + `RefreshToken`, `PasswordResetToken`; enums in `entity/enumeration/`
@@ -40,13 +41,13 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Method names state the resource: `createRole`, `getAccountById`, `updateAccountStatus`, `searchAccounts` — never bare `create`/`update`/`delete`/`getById`/`search` (services, controllers, custom repository queries, private helpers).
 - Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service via `QuerySupport.validateSortFields`. Max page size 100.
 - **All deletes are soft deletes.** Deletable entities have `@Column(name = "thoi_gian_xoa") LocalDateTime thoiGianXoa` + `daXoa()`; delete = set `thoiGianXoa = now()`, never `repository.delete`. Every read/list/lookup query filters `thoiGianXoa is null` (`findActiveXxxById`, search queries); associations from other tables still load deleted rows so history stays intact. Uniqueness checks that are only app-level ignore deleted rows; DB `unique` columns stay reserved by deleted rows (return a clear 409). Block a delete with `ConflictException` only for a business reason (e.g. role still assigned), checked explicitly before deleting.
-- Access rules: staff endpoints use `hasAnyRole('ADMIN', 'NHAN_VIEN')` (no role hierarchy configured).
+- Access rules: list `ADMIN` plus the SRS staff group(s) explicitly, e.g. `hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')` (no role hierarchy configured). The per-endpoint roles are in the agreed API checklist.
 - Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
 - **No comments or Javadoc in code/yml.** Explain decisions in the PR/chat instead.
 - Swagger: `@Tag` on controller, `@Operation(summary = "...")` per endpoint, `@SecurityRequirements` (empty) on public endpoints.
 
 ## Auth
-- Roles: `ADMIN`, `NHAN_VIEN`, `NGUOI_DUNG` (claim `roles` → `ROLE_*`, use `@PreAuthorize("hasRole('ADMIN')")`). Current account id: `JwtService.getAccountId(jwt)` with `@AuthenticationPrincipal Jwt jwt`.
+- Roles (SRS 5.1): `ADMIN`, staff `NV_Y_TE` (y tế), `NV_KHO` (kho), `NV_TAI_CHINH` (tài chính), `NV_HO_TRO` (hỗ trợ khách hàng), and `NGUOI_DUNG` (customer); constants in `RoleNames`, created at startup by `RoleDataInitializer`. Claim `roles` → `ROLE_*`, use `@PreAuthorize("hasRole('ADMIN')")`. Current account id: `JwtService.getAccountId(jwt)` with `@AuthenticationPrincipal Jwt jwt`.
 - Access token 15m; refresh token = random 32 bytes, stored as SHA-256 hash, rotated on refresh, reuse revokes all sessions.
 - Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS`; everything else requires a Bearer token.
 - Register returns account info only (no tokens); login returns tokens + account. Register rejects duplicate username/email/phone (409).

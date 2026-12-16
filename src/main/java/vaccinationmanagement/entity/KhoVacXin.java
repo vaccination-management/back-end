@@ -29,6 +29,9 @@ public class KhoVacXin {
     @Column(name = "ngay_nhan")
     private LocalDate ngayNhan;
 
+    @Column(name = "han_su_dung")
+    private LocalDate hanSuDung;
+
     @Column(name = "so_luong_ton")
     private Integer soLuongTon;
 

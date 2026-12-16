@@ -10,6 +10,7 @@ public record KhoVacXinResponse(
         String tenVacXin,
         String soLo,
         LocalDate ngayNhan,
+        LocalDate hanSuDung,
         Integer soLuongTon,
         String tinhTrang
 ) {
@@ -21,6 +22,7 @@ public record KhoVacXinResponse(
                 e.getVacXin().getTenVacXin(),
                 e.getSoLo(),
                 e.getNgayNhan(),
+                e.getHanSuDung(),
                 e.getSoLuongTon(),
                 e.getTinhTrang());
     }

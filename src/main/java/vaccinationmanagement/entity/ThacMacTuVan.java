@@ -2,6 +2,7 @@ package vaccinationmanagement.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDateTime;
 
@@ -38,4 +39,8 @@ public class ThacMacTuVan {
 
     @Column(name = "ngay_tao")
     private LocalDateTime ngayTao;
+
+    @ColumnDefault("0")
+    @Column(name = "la_cau_hoi_thuong_gap", nullable = false)
+    private boolean laCauHoiThuongGap;
 }

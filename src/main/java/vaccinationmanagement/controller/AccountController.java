@@ -35,7 +35,7 @@ public class AccountController {
     public PageResponse<TaiKhoanChiTietResponse> searchAccounts(
             @Parameter(description = "Tìm theo tên đăng nhập, email, họ tên, số điện thoại")
             @RequestParam(required = false) String keyword,
-            @Parameter(description = "Tên vai trò, ví dụ ADMIN, NHAN_VIEN, NGUOI_DUNG")
+            @Parameter(description = "Tên vai trò, ví dụ ADMIN, NV_Y_TE, NV_KHO, NV_TAI_CHINH, NV_HO_TRO, NGUOI_DUNG")
             @RequestParam(required = false) String vaiTro,
             @RequestParam(required = false) TrangThaiTaiKhoan trangThai,
             @ParameterObject

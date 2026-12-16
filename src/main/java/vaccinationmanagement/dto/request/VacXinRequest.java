@@ -2,7 +2,7 @@ package vaccinationmanagement.dto.request;
 
 import jakarta.validation.constraints.*;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 
 public record VacXinRequest(
         @NotBlank(message = "Tên vắc xin không được để trống")
@@ -14,9 +14,14 @@ public record VacXinRequest(
         @Size(max = 50) String soGiayPhep,
         @Size(max = 100) String nuocSanXuat,
         @Size(max = 100) String hamLuong,
-        LocalDate hanSuDung,
         @Size(max = 255) String dieuKienBaoQuan,
         @Size(max = 100) String doTuoiTiemChung,
-        @Size(max = 50) String tinhTrang
+
+        @PositiveOrZero(message = "Giá bán không được âm")
+        @Digits(integer = 16, fraction = 2, message = "Giá bán không hợp lệ")
+        BigDecimal giaBan,
+
+        @Size(max = 20, message = "Đơn vị tính tối đa 20 ký tự")
+        String donViTinh
 ) {
 }
