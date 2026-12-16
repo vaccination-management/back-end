@@ -37,6 +37,8 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - PKs `Long` IDENTITY. All relations `@ManyToOne(fetch = LAZY)` unidirectional (no `@OneToMany`); `NguoiDung`/`NhanVien` ↔ `TaiKhoan` is `@OneToOne`. Use `@EntityGraph` or `JOIN FETCH` when a relation is needed.
 - Lombok on entities: `@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder` — never `@Data`.
 - Never return entities from controllers; map to response records (`XxxResponse.fromEntity`).
+- Method names state the resource: `createRole`, `getAccountById`, `updateAccountStatus`, `searchAccounts` — never bare `create`/`update`/`delete`/`getById`/`search` (services, controllers, custom repository queries, private helpers).
+- Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service and throw `BadRequestException` for others. Max page size 100.
 - Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
 - **No comments or Javadoc in code/yml.** Explain decisions in the PR/chat instead.
 - Swagger: `@Tag` on controller, `@Operation(summary = "...")` per endpoint, `@SecurityRequirements` (empty) on public endpoints.
