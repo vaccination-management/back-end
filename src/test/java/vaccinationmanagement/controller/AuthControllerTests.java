@@ -207,6 +207,7 @@ class AuthControllerTests {
         return """
                 {
                   "tenDangNhap": "%s",
+                  "email": "%s@example.com",
                   "matKhau": "%s",
                   "hoTen": "Người Dùng Test",
                   "ngaySinh": "2000-01-15",
@@ -214,7 +215,7 @@ class AuthControllerTests {
                   "diaChi": "TP.HCM",
                   "soDienThoai": "0901234567"
                 }
-                """.formatted(username, PASSWORD);
+                """.formatted(username, username, PASSWORD);
     }
 
     private static String loginJson(String username, String password) {

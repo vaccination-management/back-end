@@ -24,14 +24,14 @@ SET IDENTITY_INSERT vai_tro OFF;
 
 /* ---------- 2. tai_khoan ---------- */
 SET IDENTITY_INSERT tai_khoan ON;
-INSERT INTO tai_khoan (ma_tai_khoan, ma_vai_tro, ten_dang_nhap, mat_khau, trang_thai) VALUES
-(1, 1, N'admin',      N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(2, 2, N'nv.lan',     N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(3, 2, N'nv.minh',    N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(4, 3, N'an.nguyen',  N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(5, 3, N'binh.tran',  N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(6, 3, N'chi.le',     N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
-(7, 3, N'dung.pham',  N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'BI_KHOA');
+INSERT INTO tai_khoan (ma_tai_khoan, ma_vai_tro, ten_dang_nhap, email, mat_khau, trang_thai) VALUES
+(1, 1, N'admin',      N'admin@example.com',     N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(2, 2, N'nv.lan',     N'nv.lan@example.com',    N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(3, 2, N'nv.minh',    N'nv.minh@example.com',   N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(4, 3, N'an.nguyen',  N'an.nguyen@example.com', N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(5, 3, N'binh.tran',  N'binh.tran@example.com', N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(6, 3, N'chi.le',     N'chi.le@example.com',    N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'HOAT_DONG'),
+(7, 3, N'dung.pham',  N'dung.pham@example.com', N'$2a$10$2fnVuR9Qm5LCqS8sADSubOIwYm/D3fVAiiYLunVzW/tAIlD9gEW7G', N'BI_KHOA');
 SET IDENTITY_INSERT tai_khoan OFF;
 
 /* ---------- 3. nhan_vien ---------- */
