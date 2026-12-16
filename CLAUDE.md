@@ -51,6 +51,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Access token 15m; refresh token = random 32 bytes, stored as SHA-256 hash, rotated on refresh, reuse revokes all sessions.
 - Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS`; everything else requires a Bearer token.
 - Register returns account info only (no tokens); login returns tokens + account. Register rejects duplicate username/email/phone (409).
+- Staff-created customer accounts (`POST /users/{id}/account`) get a random unknown password; the customer sets it through an emailed reset link (`PasswordResetLinkIssuer`, valid `ACCOUNT_SETUP_EXPIRATION`, default 24h) on the same `/reset-password` page.
 - Password change/reset revokes all refresh tokens. Emails are sent `@Async` via `@TransactionalEventListener` (after commit); SMTP failures are only logged.
 
 ## Testing
