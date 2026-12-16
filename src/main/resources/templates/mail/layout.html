@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light">
+    <title th:text="${subject}">Trung tâm Tiêm chủng</title>
+</head>
+<body style="margin:0; padding:0; background-color:#e6f4f1; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+<div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;"
+     th:text="${preheader}"></div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e6f4f1;">
+    <tr>
+        <td align="center" style="padding:32px 12px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                   style="width:100%; max-width:600px; font-family:'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#1f2937;">
+                <tr>
+                    <td style="background-color:#0f766e; border-radius:16px 16px 0 0; padding:26px 32px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="56" valign="middle">
+                                    <div style="width:52px; height:52px; border-radius:14px; background-color:#ffffff; text-align:center; line-height:52px; font-size:28px;">&#128137;</div>
+                                </td>
+                                <td valign="middle" style="padding-left:14px;">
+                                    <div style="font-size:20px; font-weight:700; color:#ffffff; letter-spacing:0.2px;"
+                                         th:text="${brandName}">Trung tâm Tiêm chủng</div>
+                                    <div style="font-size:13px; color:#ccfbf1; margin-top:3px;">Chủ động tiêm chủng &ndash; Bảo vệ cộng đồng</div>
+                                </td>
+                                <td align="right" valign="middle" style="font-size:24px; line-height:24px;">&#128737;&#65039;</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="height:5px; background-color:#2dd4bf; font-size:0; line-height:0;">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td style="background-color:#ffffff; padding:36px 32px 28px;">
+                        <div th:replace="${content}"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background-color:#f0fdfa; padding:20px 32px; border-top:1px solid #ccfbf1;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="40" valign="top" style="font-size:24px; line-height:24px;">&#129658;</td>
+                                <td style="font-size:13px; line-height:21px; color:#115e59;">
+                                    <strong>Lưu ý khi đi tiêm:</strong> mang theo CCCD hoặc sổ tiêm chủng, ăn nhẹ trước khi tiêm
+                                    và ở lại theo dõi ít nhất 30 phút sau tiêm tại điểm tiêm.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="background-color:#134e4a; border-radius:0 0 16px 16px; padding:24px 32px; text-align:center;">
+                        <div style="font-size:15px; font-weight:600; color:#ffffff;" th:text="${brandName}">Trung tâm Tiêm chủng</div>
+                        <div style="font-size:13px; color:#99f6e4; margin-top:6px;">
+                            Hotline hỗ trợ: <span style="color:#ffffff; font-weight:600;" th:text="${hotline}">1900 1234</span>
+                        </div>
+                        <div style="font-size:12px; color:#5eead4; margin-top:14px; line-height:19px;">
+                            Đây là email tự động, vui lòng không trả lời email này.<br>
+                            &copy; <span th:text="${year}">2026</span> <span th:text="${brandName}">Trung tâm Tiêm chủng</span>. Mọi quyền được bảo lưu.
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

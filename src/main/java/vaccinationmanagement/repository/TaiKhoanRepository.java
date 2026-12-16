@@ -10,9 +10,16 @@ import java.util.Optional;
 @Repository
 public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
 
-    // Load vaiTro together: needed for authentication/authorization (vaiTro is LAZY)
     @EntityGraph(attributePaths = "vaiTro")
     Optional<TaiKhoan> findByTenDangNhap(String tenDangNhap);
 
+    @EntityGraph(attributePaths = "vaiTro")
+    Optional<TaiKhoan> findByEmail(String email);
+
+    @EntityGraph(attributePaths = "vaiTro")
+    Optional<TaiKhoan> findWithVaiTroByMaTaiKhoan(Long maTaiKhoan);
+
     boolean existsByTenDangNhap(String tenDangNhap);
+
+    boolean existsByEmail(String email);
 }

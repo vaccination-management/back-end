@@ -29,6 +29,9 @@ public class TaiKhoan {
     @Column(name = "mat_khau", nullable = false, length = 255)
     private String matKhau;
 
+    @Column(name = "email", unique = true, length = 100)
+    private String email;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "trang_thai", length = 20)
     private TrangThaiTaiKhoan trangThai;

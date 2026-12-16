@@ -7,6 +7,7 @@ import vaccinationmanagement.entity.enumeration.TrangThaiTaiKhoan;
 public record TaiKhoanResponse(
         Long maTaiKhoan,
         String tenDangNhap,
+        String email,
         Long maVaiTro,
         String tenVaiTro,
         TrangThaiTaiKhoan trangThai
@@ -16,6 +17,7 @@ public record TaiKhoanResponse(
         return new TaiKhoanResponse(
                 e.getMaTaiKhoan(),
                 e.getTenDangNhap(),
+                e.getEmail(),
                 e.getVaiTro().getMaVaiTro(),
                 e.getVaiTro().getTenVaiTro(),
                 e.getTrangThai());
