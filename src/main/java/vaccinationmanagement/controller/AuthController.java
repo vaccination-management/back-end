@@ -16,8 +16,8 @@ import vaccinationmanagement.dto.request.RefreshTokenRequest;
 import vaccinationmanagement.dto.request.RegisterRequest;
 import vaccinationmanagement.dto.request.ResetPasswordRequest;
 import vaccinationmanagement.dto.response.AuthResponse;
-import vaccinationmanagement.dto.response.MeResponse;
 import vaccinationmanagement.dto.response.MessageResponse;
+import vaccinationmanagement.dto.response.TaiKhoanChiTietResponse;
 import vaccinationmanagement.dto.response.TaiKhoanResponse;
 import vaccinationmanagement.security.JwtService;
 import vaccinationmanagement.service.AuthService;
@@ -64,7 +64,7 @@ public class AuthController {
 
     @Operation(summary = "Thông tin tài khoản và hồ sơ của người đang đăng nhập")
     @GetMapping("/me")
-    public MeResponse me(@AuthenticationPrincipal Jwt jwt) {
+    public TaiKhoanChiTietResponse me(@AuthenticationPrincipal Jwt jwt) {
         return authService.getProfile(JwtService.getAccountId(jwt));
     }
 

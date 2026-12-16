@@ -9,7 +9,7 @@ import vaccinationmanagement.dto.request.LoginRequest;
 import vaccinationmanagement.dto.request.RefreshTokenRequest;
 import vaccinationmanagement.dto.request.RegisterRequest;
 import vaccinationmanagement.dto.response.AuthResponse;
-import vaccinationmanagement.dto.response.MeResponse;
+import vaccinationmanagement.dto.response.TaiKhoanChiTietResponse;
 import vaccinationmanagement.dto.response.TaiKhoanResponse;
 import vaccinationmanagement.entity.NguoiDung;
 import vaccinationmanagement.entity.NhanVien;
@@ -131,7 +131,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional(readOnly = true)
-    public MeResponse getProfile(Long maTaiKhoan) {
+    public TaiKhoanChiTietResponse getProfile(Long maTaiKhoan) {
         TaiKhoan taiKhoan = taiKhoanRepository.findWithVaiTroByMaTaiKhoan(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("tài khoản", maTaiKhoan));
 
@@ -140,20 +140,7 @@ public class AuthServiceImpl implements AuthService {
                 ? nhanVienRepository.findByTaiKhoan_MaTaiKhoan(maTaiKhoan).orElse(null)
                 : null;
 
-        return new MeResponse(
-                taiKhoan.getMaTaiKhoan(),
-                taiKhoan.getTenDangNhap(),
-                taiKhoan.getEmail(),
-                taiKhoan.getVaiTro().getTenVaiTro(),
-                taiKhoan.getTrangThai(),
-                nguoiDung != null ? nguoiDung.getMaNguoiDung() : null,
-                nhanVien != null ? nhanVien.getMaNhanVien() : null,
-                nguoiDung != null ? nguoiDung.getHoTen() : nhanVien != null ? nhanVien.getHoTen() : null,
-                nguoiDung != null ? nguoiDung.getNgaySinh() : null,
-                nguoiDung != null ? nguoiDung.getGioiTinh() : null,
-                nguoiDung != null ? nguoiDung.getDiaChi() : nhanVien != null ? nhanVien.getDiaChi() : null,
-                nguoiDung != null ? nguoiDung.getSoDienThoai() : null,
-                nhanVien != null ? nhanVien.getCmnd() : null);
+        return TaiKhoanChiTietResponse.of(taiKhoan, nguoiDung, nhanVien);
     }
 
     private void ensureActive(TaiKhoan taiKhoan) {
