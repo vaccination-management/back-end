@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
 
     Optional<NguoiDung> findByTaiKhoan_MaTaiKhoan(Long maTaiKhoan);
+
+    boolean existsBySoDienThoai(String soDienThoai);
 }

@@ -67,7 +67,7 @@ class PasswordManagementTests {
                                   "email": "%s",
                                   "matKhau": "%s",
                                   "hoTen": "Trần Thị Kiểm Thử",
-                                  "soDienThoai": "0912345678"
+                                  "soDienThoai": "0999000222"
                                 }
                                 """.formatted(USERNAME, EMAIL, PASSWORD)))
                 .andExpect(status().isCreated());
@@ -91,7 +91,7 @@ class PasswordManagementTests {
                 .andExpect(jsonPath("$.email").value(EMAIL))
                 .andExpect(jsonPath("$.tenVaiTro").value("NGUOI_DUNG"))
                 .andExpect(jsonPath("$.hoTen").value("Trần Thị Kiểm Thử"))
-                .andExpect(jsonPath("$.soDienThoai").value("0912345678"))
+                .andExpect(jsonPath("$.soDienThoai").value("0999000222"))
                 .andExpect(jsonPath("$.maNguoiDung").isNumber())
                 .andExpect(jsonPath("$.matKhau").doesNotExist());
     }

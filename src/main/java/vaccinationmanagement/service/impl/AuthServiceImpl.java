@@ -62,6 +62,12 @@ public class AuthServiceImpl implements AuthService {
         if (taiKhoanRepository.existsByEmail(email)) {
             throw new ConflictException("Email đã được sử dụng");
         }
+        String soDienThoai = request.soDienThoai() == null || request.soDienThoai().isBlank()
+                ? null
+                : request.soDienThoai().trim();
+        if (soDienThoai != null && nguoiDungRepository.existsBySoDienThoai(soDienThoai)) {
+            throw new ConflictException("Số điện thoại đã được sử dụng");
+        }
         VaiTro vaiTroNguoiDung = vaiTroRepository.findByTenVaiTro(RoleNames.NGUOI_DUNG)
                 .orElseThrow(() -> new IllegalStateException("Role " + RoleNames.NGUOI_DUNG + " is missing"));
 
@@ -79,7 +85,7 @@ public class AuthServiceImpl implements AuthService {
                 .ngaySinh(request.ngaySinh())
                 .gioiTinh(request.gioiTinh())
                 .diaChi(request.diaChi())
-                .soDienThoai(request.soDienThoai())
+                .soDienThoai(soDienThoai)
                 .build());
 
         return TaiKhoanResponse.fromEntity(taiKhoan);
