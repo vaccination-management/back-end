@@ -1,0 +1,61 @@
+# Vaccination Management – Backend
+
+REST API for a vaccination center (customers, staff, vaccines, stock, schedules, registrations, medical records, feedback). Frontend is a separate Next.js app (`../vaccination-management-frontend`, http://localhost:3000).
+
+## Stack
+- Java 21, Spring Boot **4.2** (Spring 7, Hibernate 7, Jackson 3), Maven wrapper (Maven 3.9.12 — IntelliJ 2024.2 cannot import Maven 3.10)
+- SQL Server (`QuanLyTiemChung`), JPA `ddl-auto: update` — no migration tool
+- Spring Security + OAuth2 Resource Server (HS256 JWT), springdoc 3.2.1 (Swagger), Spring Mail + Thymeleaf (HTML emails), Lombok
+
+Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`; `@AutoConfigureMockMvc` is in `org.springframework.boot.webmvc.test.autoconfigure`.
+
+## Commands
+- Build: `./mvnw -q -DskipTests compile`
+- Test all: `./mvnw test` · one class: `./mvnw test -Dtest=AuthControllerTests`
+- Run: `./mvnw spring-boot:run` → http://localhost:8080/swagger-ui.html
+- Tests hit the real local SQL Server and need `.env`.
+
+## Config
+- `application.yml` imports `.env` from project root (`spring.config.import: optional:file:.env[.properties]`). `.env` is gitignored; never commit or print secret values.
+- Required: `DB_PASSWORD`, `JWT_SECRET` (base64, ≥32 bytes). Mail: `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail App Password), `FRONTEND_URL`.
+- `.env` is read as ISO-8859-1: keep Vietnamese values in `application.yml` defaults, not in `.env`.
+- Seed data: `src/main/resources/db/seed_data.sql` (all passwords `123456`, BCrypt). Run once with `sqlcmd ... -f 65001`; script sets `QUOTED_IDENTIFIER ON` (needed for filtered unique indexes).
+
+## Layout (`src/main/java/vaccinationmanagement`)
+- `entity/` 20 ERD tables + `RefreshToken`, `PasswordResetToken`; enums in `entity/enumeration/`
+- `repository/` Spring Data JPA, one per entity
+- `service/` interfaces, `service/impl/` implementations (`AuthServiceImpl`, `PasswordServiceImpl`)
+- `controller/` REST controllers, base path `/api/v1`
+- `dto/request`, `dto/response` Java records with Bean Validation (Vietnamese messages)
+- `security/` `JwtService`, `RoleNames`, `SecureTokenGenerator`
+- `config/` `SecurityConfig`, `JwtConfig`, `OpenApiConfig`, `MailConfig`, properties records, `RoleDataInitializer`
+- `mail/` `EmailService`, events + `AuthMailListener`; templates in `resources/templates/mail/` (`layout.html` + one file per email)
+- `exception/` custom exceptions + `GlobalExceptionHandler` → `ApiErrorResponse` JSON
+
+## Conventions
+- Entities and fields use Vietnamese names (`NguoiDung.hoTen`); DB tables/columns are **snake_case declared explicitly** in `@Table`/`@Column` (`PhysicalNamingStrategyStandardImpl`, so names are used verbatim).
+- PKs `Long` IDENTITY. All relations `@ManyToOne(fetch = LAZY)` unidirectional (no `@OneToMany`); `NguoiDung`/`NhanVien` ↔ `TaiKhoan` is `@OneToOne`. Use `@EntityGraph` or `JOIN FETCH` when a relation is needed.
+- Lombok on entities: `@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder` — never `@Data`.
+- Never return entities from controllers; map to response records (`XxxResponse.fromEntity`).
+- Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
+- **No comments or Javadoc in code/yml.** Explain decisions in the PR/chat instead.
+- Swagger: `@Tag` on controller, `@Operation(summary = "...")` per endpoint, `@SecurityRequirements` (empty) on public endpoints.
+
+## Auth
+- Roles: `ADMIN`, `NHAN_VIEN`, `NGUOI_DUNG` (claim `roles` → `ROLE_*`, use `@PreAuthorize("hasRole('ADMIN')")`). Current account id: `JwtService.getAccountId(jwt)` with `@AuthenticationPrincipal Jwt jwt`.
+- Access token 15m; refresh token = random 32 bytes, stored as SHA-256 hash, rotated on refresh, reuse revokes all sessions.
+- Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS`; everything else requires a Bearer token.
+- Register returns account info only (no tokens); login returns tokens + account. Register rejects duplicate username/email/phone (409).
+- Password change/reset revokes all refresh tokens. Emails are sent `@Async` via `@TransactionalEventListener` (after commit); SMTP failures are only logged.
+
+## Testing
+- `@SpringBootTest @AutoConfigureMockMvc`. Use `@Transactional` on test classes so data rolls back.
+- Exception: flows that send email (after-commit events never fire in a rolled-back test) — no `@Transactional`, clean up rows in `@AfterEach` with `JdbcTemplate`, mock `JavaMailSender` with `@MockitoBean`.
+- Test usernames start with `junit`; don't reuse seed phone numbers/emails.
+
+## Git workflow (mandatory)
+- Never commit to or push `main`. Branch from up-to-date `main`: `feature/<name>`, `fix/<name>`, `refactor/<name>` (English, kebab-case).
+- Conventional Commits in English: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.
+- No `Co-Authored-By: Claude` / "Generated with Claude Code" lines.
+- Commit locally, then **wait for the user's review**. Push only the work branch and only when the user says so; merging into `main` happens via GitHub PR.
+- If a new branch depends on an unmerged branch, branch from it and say which PR must merge first.
