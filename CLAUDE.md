@@ -39,7 +39,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Never return entities from controllers; map to response records (`XxxResponse.fromEntity`).
 - Method names state the resource: `createRole`, `getAccountById`, `updateAccountStatus`, `searchAccounts` — never bare `create`/`update`/`delete`/`getById`/`search` (services, controllers, custom repository queries, private helpers).
 - Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service via `QuerySupport.validateSortFields`. Max page size 100.
-- Deletes: check referencing rows explicitly (repository `exists` query) and throw `ConflictException` before deleting; don't rely on catching FK violations at flush.
+- **All deletes are soft deletes.** Deletable entities have `@Column(name = "thoi_gian_xoa") LocalDateTime thoiGianXoa` + `daXoa()`; delete = set `thoiGianXoa = now()`, never `repository.delete`. Every read/list/lookup query filters `thoiGianXoa is null` (`findActiveXxxById`, search queries); associations from other tables still load deleted rows so history stays intact. Uniqueness checks that are only app-level ignore deleted rows; DB `unique` columns stay reserved by deleted rows (return a clear 409). Block a delete with `ConflictException` only for a business reason (e.g. role still assigned), checked explicitly before deleting.
 - Access rules: staff endpoints use `hasAnyRole('ADMIN', 'NHAN_VIEN')` (no role hierarchy configured).
 - Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
 - **No comments or Javadoc in code/yml.** Explain decisions in the PR/chat instead.
@@ -61,5 +61,5 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Never commit to or push `main`. Branch from up-to-date `main`: `feature/<name>`, `fix/<name>`, `refactor/<name>` (English, kebab-case).
 - Conventional Commits in English: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.
 - No `Co-Authored-By: Claude` / "Generated with Claude Code" lines.
-- Commit locally, then **wait for the user's review**. Push only the work branch and only when the user says so; merging into `main` happens via GitHub PR.
+- **Never commit on your own.** Leave changes uncommitted for the user to review; commit only when the user says so. Push only the work branch and only when the user says so; merging into `main` happens via GitHub PR.
 - If a new branch depends on an unmerged branch, branch from it and say which PR must merge first.
