@@ -5,6 +5,8 @@ import lombok.*;
 
 import vaccinationmanagement.entity.enumeration.TrangThaiTaiKhoan;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "tai_khoan")
 @Getter
@@ -35,4 +37,11 @@ public class TaiKhoan {
     @Enumerated(EnumType.STRING)
     @Column(name = "trang_thai", length = 20)
     private TrangThaiTaiKhoan trangThai;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

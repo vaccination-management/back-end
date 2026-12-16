@@ -1,7 +1,6 @@
 package vaccinationmanagement.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vaccinationmanagement.dto.request.VaiTroRequest;
@@ -15,6 +14,7 @@ import vaccinationmanagement.repository.VaiTroRepository;
 import vaccinationmanagement.security.RoleNames;
 import vaccinationmanagement.service.RoleService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -27,7 +27,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional(readOnly = true)
     public List<VaiTroResponse> getAllRoles() {
-        return vaiTroRepository.findAll(Sort.by("maVaiTro")).stream()
+        return vaiTroRepository.findAllActiveRoles().stream()
                 .map(VaiTroResponse::fromEntity)
                 .toList();
     }
@@ -41,9 +41,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional
     public VaiTroResponse createRole(VaiTroRequest request) {
-        if (vaiTroRepository.existsByTenVaiTro(request.tenVaiTro())) {
-            throw new ConflictException("Tên vai trò đã tồn tại");
-        }
+        ensureRoleNameAvailable(request.tenVaiTro());
         VaiTro vaiTro = vaiTroRepository.save(VaiTro.builder()
                 .tenVaiTro(request.tenVaiTro())
                 .moTa(request.moTa())
@@ -59,9 +57,7 @@ public class RoleServiceImpl implements RoleService {
             if (isSystemRole(vaiTro)) {
                 throw new BadRequestException("Không thể đổi tên vai trò hệ thống " + vaiTro.getTenVaiTro());
             }
-            if (vaiTroRepository.existsByTenVaiTro(request.tenVaiTro())) {
-                throw new ConflictException("Tên vai trò đã tồn tại");
-            }
+            ensureRoleNameAvailable(request.tenVaiTro());
             vaiTro.setTenVaiTro(request.tenVaiTro());
         }
         vaiTro.setMoTa(request.moTa());
@@ -75,15 +71,23 @@ public class RoleServiceImpl implements RoleService {
         if (isSystemRole(vaiTro)) {
             throw new BadRequestException("Không thể xóa vai trò hệ thống " + vaiTro.getTenVaiTro());
         }
-        if (taiKhoanRepository.existsByVaiTro_MaVaiTro(maVaiTro)) {
+        if (taiKhoanRepository.existsActiveAccountWithRole(maVaiTro)) {
             throw new ConflictException("Vai trò đang được gán cho tài khoản, không thể xóa");
         }
-        vaiTroRepository.delete(vaiTro);
+        vaiTro.setThoiGianXoa(LocalDateTime.now());
     }
 
     private VaiTro findRoleById(Long maVaiTro) {
-        return vaiTroRepository.findById(maVaiTro)
+        return vaiTroRepository.findActiveRoleById(maVaiTro)
                 .orElseThrow(() -> new ResourceNotFoundException("vai trò", maVaiTro));
+    }
+
+    private void ensureRoleNameAvailable(String tenVaiTro) {
+        vaiTroRepository.findByTenVaiTro(tenVaiTro).ifPresent(existing -> {
+            throw new ConflictException(existing.daXoa()
+                    ? "Tên vai trò trùng với một vai trò đã bị xóa"
+                    : "Tên vai trò đã tồn tại");
+        });
     }
 
     private static boolean isSystemRole(VaiTro vaiTro) {

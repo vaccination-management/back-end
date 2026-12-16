@@ -65,7 +65,7 @@ public class AuthServiceImpl implements AuthService {
         String soDienThoai = request.soDienThoai() == null || request.soDienThoai().isBlank()
                 ? null
                 : request.soDienThoai().trim();
-        if (soDienThoai != null && nguoiDungRepository.existsBySoDienThoai(soDienThoai)) {
+        if (soDienThoai != null && nguoiDungRepository.existsActiveCustomerWithPhone(soDienThoai)) {
             throw new ConflictException("Số điện thoại đã được sử dụng");
         }
         VaiTro vaiTroNguoiDung = vaiTroRepository.findByTenVaiTro(RoleNames.NGUOI_DUNG)
@@ -95,6 +95,7 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request) {
         TaiKhoan taiKhoan = taiKhoanRepository.findByTenDangNhap(request.tenDangNhap())
+                .filter(account -> !account.daXoa())
                 .filter(account -> passwordEncoder.matches(request.matKhau(), account.getMatKhau()))
                 .orElseThrow(() -> new UnauthorizedException(INVALID_CREDENTIALS));
         ensureActive(taiKhoan);
@@ -132,7 +133,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(readOnly = true)
     public TaiKhoanChiTietResponse getProfile(Long maTaiKhoan) {
-        TaiKhoan taiKhoan = taiKhoanRepository.findWithVaiTroByMaTaiKhoan(maTaiKhoan)
+        TaiKhoan taiKhoan = taiKhoanRepository.findActiveAccountById(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("tài khoản", maTaiKhoan));
 
         NguoiDung nguoiDung = nguoiDungRepository.findByTaiKhoan_MaTaiKhoan(maTaiKhoan).orElse(null);
@@ -144,6 +145,9 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private void ensureActive(TaiKhoan taiKhoan) {
+        if (taiKhoan.daXoa()) {
+            throw new UnauthorizedException(INVALID_REFRESH_TOKEN);
+        }
         if (taiKhoan.getTrangThai() != TrangThaiTaiKhoan.HOAT_DONG) {
             throw new ForbiddenException("Tài khoản đã bị khóa");
         }

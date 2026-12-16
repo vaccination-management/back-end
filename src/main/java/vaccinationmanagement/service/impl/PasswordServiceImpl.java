@@ -50,7 +50,7 @@ public class PasswordServiceImpl implements PasswordService {
     @Override
     @Transactional
     public void changePassword(Long maTaiKhoan, ChangePasswordRequest request) {
-        TaiKhoan taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
+        TaiKhoan taiKhoan = taiKhoanRepository.findActiveAccountById(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("tài khoản", maTaiKhoan));
 
         if (!passwordEncoder.matches(request.matKhauHienTai(), taiKhoan.getMatKhau())) {
@@ -69,6 +69,7 @@ public class PasswordServiceImpl implements PasswordService {
     public void forgotPassword(ForgotPasswordRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         taiKhoanRepository.findByEmail(email)
+                .filter(taiKhoan -> !taiKhoan.daXoa())
                 .filter(taiKhoan -> taiKhoan.getTrangThai() == TrangThaiTaiKhoan.HOAT_DONG)
                 .ifPresent(this::issueResetToken);
     }
@@ -85,6 +86,9 @@ public class PasswordServiceImpl implements PasswordService {
         ensureConfirmationMatches(request.matKhauMoi(), request.xacNhanMatKhauMoi());
 
         TaiKhoan taiKhoan = resetToken.getTaiKhoan();
+        if (taiKhoan.daXoa()) {
+            throw new BadRequestException(INVALID_RESET_TOKEN);
+        }
         if (taiKhoan.getTrangThai() != TrangThaiTaiKhoan.HOAT_DONG) {
             throw new ForbiddenException("Tài khoản đã bị khóa");
         }

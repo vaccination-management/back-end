@@ -6,6 +6,7 @@ import lombok.*;
 import vaccinationmanagement.entity.enumeration.GioiTinh;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "nguoi_dung")
@@ -40,4 +41,11 @@ public class NguoiDung {
 
     @Column(name = "so_dien_thoai", length = 15)
     private String soDienThoai;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

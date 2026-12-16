@@ -3,7 +3,6 @@ package vaccinationmanagement.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vaccinationmanagement.dto.request.UpdateAccountRoleRequest;
@@ -24,6 +23,7 @@ import vaccinationmanagement.repository.TaiKhoanRepository;
 import vaccinationmanagement.repository.VaiTroRepository;
 import vaccinationmanagement.security.RoleNames;
 import vaccinationmanagement.service.AccountService;
+import vaccinationmanagement.service.support.QuerySupport;
 
 import java.util.List;
 import java.util.Locale;
@@ -47,9 +47,9 @@ public class AccountServiceImpl implements AccountService {
     @Transactional(readOnly = true)
     public PageResponse<TaiKhoanChiTietResponse> searchAccounts(String keyword, String vaiTro,
                                                                 TrangThaiTaiKhoan trangThai, Pageable pageable) {
-        validateSortFields(pageable.getSort());
+        QuerySupport.validateSortFields(pageable.getSort(), SORTABLE_FIELDS);
         Page<TaiKhoan> page = taiKhoanRepository.searchAccounts(
-                toLikePattern(keyword), toRoleName(vaiTro), trangThai, pageable);
+                QuerySupport.toLikePattern(keyword), toRoleName(vaiTro), trangThai, pageable);
         return PageResponse.from(page, this::toAccountDetails);
     }
 
@@ -84,7 +84,7 @@ public class AccountServiceImpl implements AccountService {
             throw new BadRequestException("Không thể thay đổi vai trò của chính mình");
         }
         TaiKhoan taiKhoan = findAccountById(maTaiKhoan);
-        VaiTro vaiTroMoi = vaiTroRepository.findById(request.maVaiTro())
+        VaiTro vaiTroMoi = vaiTroRepository.findActiveRoleById(request.maVaiTro())
                 .orElseThrow(() -> new ResourceNotFoundException("vai trò", request.maVaiTro()));
         if (taiKhoan.getVaiTro().getMaVaiTro().equals(vaiTroMoi.getMaVaiTro())) {
             return toAccountDetail(taiKhoan);
@@ -108,7 +108,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private TaiKhoan findAccountById(Long maTaiKhoan) {
-        return taiKhoanRepository.findWithVaiTroByMaTaiKhoan(maTaiKhoan)
+        return taiKhoanRepository.findActiveAccountById(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("tài khoản", maTaiKhoan));
     }
 
@@ -136,26 +136,8 @@ public class AccountServiceImpl implements AccountService {
                 .toList();
     }
 
-    private static void validateSortFields(Sort sort) {
-        for (Sort.Order order : sort) {
-            if (!SORTABLE_FIELDS.contains(order.getProperty())) {
-                throw new BadRequestException("Không thể sắp xếp theo trường '" + order.getProperty()
-                        + "'. Các trường hợp lệ: " + String.join(", ", SORTABLE_FIELDS));
-            }
-        }
-    }
-
-    private static String toLikePattern(String keyword) {
-        String value = blankToNull(keyword);
-        return value == null ? null : "%" + value.toLowerCase(Locale.ROOT) + "%";
-    }
-
     private static String toRoleName(String vaiTro) {
-        String value = blankToNull(vaiTro);
+        String value = QuerySupport.blankToNull(vaiTro);
         return value == null ? null : value.toUpperCase(Locale.ROOT);
-    }
-
-    private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
     }
 }

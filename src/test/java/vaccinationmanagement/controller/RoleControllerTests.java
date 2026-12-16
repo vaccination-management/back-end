@@ -19,9 +19,11 @@ import vaccinationmanagement.security.RoleNames;
 
 import java.nio.charset.StandardCharsets;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItems;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -131,6 +133,41 @@ class RoleControllerTests {
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/roles/{id}", customRoleId).header("Authorization", adminToken))
+                .andExpect(status().isNotFound());
+        assertThat(vaiTroRepository.findById(customRoleId)).get().matches(VaiTro::daXoa);
+    }
+
+    @Test
+    void softDeletedRoleIsHiddenAndKeepsItsName() throws Exception {
+        Long customRoleId = createCustomRole();
+        mockMvc.perform(delete("/api/v1/roles/{id}", customRoleId).header("Authorization", adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/v1/roles").header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.tenVaiTro == '%s')]".formatted(CUSTOM_ROLE)).isEmpty());
+
+        mockMvc.perform(post("/api/v1/roles")
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(roleJson(CUSTOM_ROLE, null)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Tên vai trò trùng với một vai trò đã bị xóa"));
+    }
+
+    @Test
+    void softDeletedRoleCannotBeAssignedToAccount() throws Exception {
+        Long customRoleId = createCustomRole();
+        TaiKhoan account = createAccount("junit_role_target", RoleNames.NHAN_VIEN);
+        mockMvc.perform(delete("/api/v1/roles/{id}", customRoleId).header("Authorization", adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(patch("/api/v1/accounts/{id}/role", account.getMaTaiKhoan())
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"maVaiTro": %d}
+                                """.formatted(customRoleId)))
                 .andExpect(status().isNotFound());
     }
 
