@@ -7,6 +7,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "app.password-reset")
 public record PasswordResetProperties(
         String url,
-        Duration expiration
+        Duration expiration,
+        Duration accountSetupExpiration
 ) {
 }

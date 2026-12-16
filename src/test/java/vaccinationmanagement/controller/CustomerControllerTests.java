@@ -238,6 +238,64 @@ class CustomerControllerTests {
     }
 
     @Test
+    void medicalStaffCannotCreateCustomerAccount() throws Exception {
+        String medicalToken = bearer(createAccount("junit_cus_medical", RoleNames.NV_Y_TE));
+
+        mockMvc.perform(post("/api/v1/users/{id}/account", walkInCustomer.getMaNguoiDung())
+                        .header("Authorization", medicalToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("junit_cus_new", "junit_cus_new@example.com")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createAccountForCustomerWhoAlreadyHasOneReturnsConflict() throws Exception {
+        mockMvc.perform(post("/api/v1/users/{id}/account", customer.getMaNguoiDung())
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("junit_cus_new", "junit_cus_new@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Khách hàng đã có tài khoản"));
+    }
+
+    @Test
+    void createCustomerAccountWithTakenUsernameOrEmailReturnsConflict() throws Exception {
+        mockMvc.perform(post("/api/v1/users/{id}/account", walkInCustomer.getMaNguoiDung())
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("junit_cus_customer", "junit_cus_new@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Tên đăng nhập đã tồn tại"));
+
+        mockMvc.perform(post("/api/v1/users/{id}/account", walkInCustomer.getMaNguoiDung())
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("junit_cus_new", "JUNIT_CUS_CUSTOMER@example.com")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email đã được sử dụng"));
+    }
+
+    @Test
+    void createCustomerAccountWithInvalidDataReturnsFieldErrors() throws Exception {
+        mockMvc.perform(post("/api/v1/users/{id}/account", walkInCustomer.getMaNguoiDung())
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("a b", "not-an-email")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.tenDangNhap").exists())
+                .andExpect(jsonPath("$.errors.email").exists());
+    }
+
+    @Test
+    void createAccountForUnknownCustomerReturnsNotFound() throws Exception {
+        mockMvc.perform(post("/api/v1/users/{id}/account", Long.MAX_VALUE)
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(accountJson("junit_cus_new", "junit_cus_new@example.com")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void staffCannotDeleteCustomer() throws Exception {
         mockMvc.perform(delete("/api/v1/users/{id}", walkInCustomer.getMaNguoiDung())
                         .header("Authorization", staffToken))
@@ -335,6 +393,12 @@ class CustomerControllerTests {
 
     private String bearer(TaiKhoan taiKhoan) {
         return "Bearer " + jwtService.generateAccessToken(taiKhoan);
+    }
+
+    private static String accountJson(String tenDangNhap, String email) {
+        return """
+                {"tenDangNhap": "%s", "email": "%s"}
+                """.formatted(tenDangNhap, email);
     }
 
     private static String customerJson(String hoTen, String soDienThoai) {

@@ -14,6 +14,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import vaccinationmanagement.dto.request.CreateCustomerAccountRequest;
 import vaccinationmanagement.dto.request.NguoiDungRequest;
 import vaccinationmanagement.dto.response.NguoiDungResponse;
 import vaccinationmanagement.dto.response.PageResponse;
@@ -67,6 +68,15 @@ public class CustomerController {
     @PutMapping("/{id}")
     public NguoiDungResponse updateCustomer(@PathVariable Long id, @Valid @RequestBody NguoiDungRequest request) {
         return customerService.updateCustomer(id, request);
+    }
+
+    @Operation(summary = "Tạo tài khoản đăng nhập cho khách tại quầy, gửi email để khách tự đặt mật khẩu")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PostMapping("/{id}/account")
+    @ResponseStatus(HttpStatus.CREATED)
+    public NguoiDungResponse createCustomerAccount(@PathVariable Long id,
+                                                   @Valid @RequestBody CreateCustomerAccountRequest request) {
+        return customerService.createCustomerAccount(id, request);
     }
 
     @Operation(summary = "Xóa khách hàng chưa có dữ liệu tiêm chủng, xóa luôn tài khoản nếu có")
