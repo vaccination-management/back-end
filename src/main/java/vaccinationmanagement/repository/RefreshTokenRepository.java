@@ -22,4 +22,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
             where r.taiKhoan.maTaiKhoan = :maTaiKhoan and r.daThuHoi = false
             """)
     int revokeAllByMaTaiKhoan(@Param("maTaiKhoan") Long maTaiKhoan);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from RefreshToken r where r.taiKhoan.maTaiKhoan = :maTaiKhoan")
+    int deleteAllByMaTaiKhoan(@Param("maTaiKhoan") Long maTaiKhoan);
 }
