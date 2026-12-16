@@ -31,6 +31,7 @@ class AuthControllerTests {
 
     private static final String USERNAME = "junit_user";
     private static final String PASSWORD = "secret123";
+    private static final String PHONE = "0999000111";
 
     @Autowired
     private MockMvc mockMvc;
@@ -78,6 +79,17 @@ class AuthControllerTests {
                         .content(registerJson(USERNAME)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Tên đăng nhập đã tồn tại"));
+    }
+
+    @Test
+    void registerWithExistingPhoneNumberReturnsConflict() throws Exception {
+        register(USERNAME);
+
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerJson("junit_other")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Số điện thoại đã được sử dụng"));
     }
 
     @Test
@@ -213,9 +225,9 @@ class AuthControllerTests {
                   "ngaySinh": "2000-01-15",
                   "gioiTinh": "NAM",
                   "diaChi": "TP.HCM",
-                  "soDienThoai": "0901234567"
+                  "soDienThoai": "%s"
                 }
-                """.formatted(username, username, PASSWORD);
+                """.formatted(username, username, PASSWORD, PHONE);
     }
 
     private static String loginJson(String username, String password) {
