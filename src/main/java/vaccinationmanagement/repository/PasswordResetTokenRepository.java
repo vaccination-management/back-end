@@ -22,8 +22,4 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
             where t.taiKhoan.maTaiKhoan = :maTaiKhoan and t.daSuDung = false
             """)
     int invalidateAllByMaTaiKhoan(@Param("maTaiKhoan") Long maTaiKhoan);
-
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("delete from PasswordResetToken t where t.taiKhoan.maTaiKhoan = :maTaiKhoan")
-    int deleteAllByMaTaiKhoan(@Param("maTaiKhoan") Long maTaiKhoan);
 }

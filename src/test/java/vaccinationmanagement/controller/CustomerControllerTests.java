@@ -235,6 +235,25 @@ class CustomerControllerTests {
         mockMvc.perform(get("/api/v1/users/{id}", walkInCustomer.getMaNguoiDung())
                         .header("Authorization", adminToken))
                 .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/users")
+                        .param("keyword", WALK_IN_PHONE)
+                        .header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+        assertThat(nguoiDungRepository.findById(walkInCustomer.getMaNguoiDung())).get().matches(NguoiDung::daXoa);
+    }
+
+    @Test
+    void phoneOfDeletedCustomerCanBeReused() throws Exception {
+        mockMvc.perform(delete("/api/v1/users/{id}", walkInCustomer.getMaNguoiDung())
+                        .header("Authorization", adminToken))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/v1/users")
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(customerJson("Khách Mới Dùng Lại Số", WALK_IN_PHONE)))
+                .andExpect(status().isCreated());
     }
 
     @Test
@@ -252,25 +271,38 @@ class CustomerControllerTests {
                         .header("Authorization", adminToken))
                 .andExpect(status().isNoContent());
 
-        assertThat(taiKhoanRepository.existsById(customerAccount.getMaTaiKhoan())).isFalse();
+        assertThat(taiKhoanRepository.findById(customerAccount.getMaTaiKhoan())).get().matches(TaiKhoan::daXoa);
         mockMvc.perform(post("/api/v1/auth/refresh-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"refreshToken": "%s"}
                                 """.formatted(refreshToken)))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"tenDangNhap": "junit_cus_customer", "matKhau": "%s"}
+                                """.formatted(PASSWORD)))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/accounts/{id}", customerAccount.getMaTaiKhoan())
+                        .header("Authorization", adminToken))
+                .andExpect(status().isNotFound());
     }
 
     @Test
-    void customerWithMedicalRecordCannotBeDeleted() throws Exception {
-        hoSoBenhAnRepository.save(HoSoBenhAn.builder()
+    void customerWithMedicalRecordIsSoftDeletedAndRecordIsKept() throws Exception {
+        HoSoBenhAn hoSo = hoSoBenhAnRepository.save(HoSoBenhAn.builder()
                 .nguoiDung(walkInCustomer)
                 .ngayLap(LocalDate.now())
                 .build());
 
         mockMvc.perform(delete("/api/v1/users/{id}", walkInCustomer.getMaNguoiDung())
                         .header("Authorization", adminToken))
-                .andExpect(status().isConflict());
+                .andExpect(status().isNoContent());
+
+        assertThat(hoSoBenhAnRepository.findById(hoSo.getMaHoSo())).get()
+                .extracting(h -> h.getNguoiDung().getHoTen())
+                .isEqualTo("Võ Khách Vãng Lai");
     }
 
     private TaiKhoan createAccount(String username, String roleName) {

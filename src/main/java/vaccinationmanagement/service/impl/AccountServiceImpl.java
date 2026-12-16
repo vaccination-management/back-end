@@ -84,7 +84,7 @@ public class AccountServiceImpl implements AccountService {
             throw new BadRequestException("Không thể thay đổi vai trò của chính mình");
         }
         TaiKhoan taiKhoan = findAccountById(maTaiKhoan);
-        VaiTro vaiTroMoi = vaiTroRepository.findById(request.maVaiTro())
+        VaiTro vaiTroMoi = vaiTroRepository.findActiveRoleById(request.maVaiTro())
                 .orElseThrow(() -> new ResourceNotFoundException("vai trò", request.maVaiTro()));
         if (taiKhoan.getVaiTro().getMaVaiTro().equals(vaiTroMoi.getMaVaiTro())) {
             return toAccountDetail(taiKhoan);
@@ -108,7 +108,7 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private TaiKhoan findAccountById(Long maTaiKhoan) {
-        return taiKhoanRepository.findWithVaiTroByMaTaiKhoan(maTaiKhoan)
+        return taiKhoanRepository.findActiveAccountById(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("tài khoản", maTaiKhoan));
     }
 

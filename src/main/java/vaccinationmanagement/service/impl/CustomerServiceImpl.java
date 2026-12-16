@@ -14,10 +14,10 @@ import vaccinationmanagement.exception.ResourceNotFoundException;
 import vaccinationmanagement.repository.NguoiDungRepository;
 import vaccinationmanagement.repository.PasswordResetTokenRepository;
 import vaccinationmanagement.repository.RefreshTokenRepository;
-import vaccinationmanagement.repository.TaiKhoanRepository;
 import vaccinationmanagement.service.CustomerService;
 import vaccinationmanagement.service.support.QuerySupport;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -28,7 +28,6 @@ public class CustomerServiceImpl implements CustomerService {
     private static final String DUPLICATE_PHONE = "Số điện thoại đã được sử dụng";
 
     private final NguoiDungRepository nguoiDungRepository;
-    private final TaiKhoanRepository taiKhoanRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
 
@@ -51,7 +50,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public NguoiDungResponse createCustomer(NguoiDungRequest request) {
         String soDienThoai = QuerySupport.blankToNull(request.soDienThoai());
-        if (soDienThoai != null && nguoiDungRepository.existsBySoDienThoai(soDienThoai)) {
+        if (soDienThoai != null && nguoiDungRepository.existsActiveCustomerWithPhone(soDienThoai)) {
             throw new ConflictException(DUPLICATE_PHONE);
         }
         NguoiDung nguoiDung = new NguoiDung();
@@ -68,7 +67,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public NguoiDungResponse updateMyCustomerProfile(Long maTaiKhoan, NguoiDungRequest request) {
-        NguoiDung nguoiDung = nguoiDungRepository.findWithTaiKhoanByTaiKhoan_MaTaiKhoan(maTaiKhoan)
+        NguoiDung nguoiDung = nguoiDungRepository.findActiveCustomerByAccountId(maTaiKhoan)
                 .orElseThrow(() -> new ResourceNotFoundException("hồ sơ khách hàng của tài khoản", maTaiKhoan));
         return updateCustomerFields(nguoiDung, request);
     }
@@ -77,31 +76,26 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void deleteCustomer(Long maNguoiDung) {
         NguoiDung nguoiDung = findCustomerById(maNguoiDung);
+        LocalDateTime thoiGianXoa = LocalDateTime.now();
+        nguoiDung.setThoiGianXoa(thoiGianXoa);
+
         TaiKhoan taiKhoan = nguoiDung.getTaiKhoan();
-        if (nguoiDungRepository.hasRelatedRecords(maNguoiDung)) {
-            throw new ConflictException(taiKhoan == null
-                    ? "Khách hàng đã có dữ liệu tiêm chủng, giao dịch hoặc phản hồi nên không thể xóa"
-                    : "Khách hàng đã có dữ liệu tiêm chủng, giao dịch hoặc phản hồi nên không thể xóa. "
-                      + "Hãy khóa tài khoản thay vì xóa");
-        }
-        nguoiDungRepository.delete(nguoiDung);
         if (taiKhoan != null) {
-            Long maTaiKhoan = taiKhoan.getMaTaiKhoan();
-            refreshTokenRepository.deleteAllByMaTaiKhoan(maTaiKhoan);
-            passwordResetTokenRepository.deleteAllByMaTaiKhoan(maTaiKhoan);
-            taiKhoanRepository.deleteById(maTaiKhoan);
+            taiKhoan.setThoiGianXoa(thoiGianXoa);
+            refreshTokenRepository.revokeAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
+            passwordResetTokenRepository.invalidateAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
         }
     }
 
     private NguoiDung findCustomerById(Long maNguoiDung) {
-        return nguoiDungRepository.findWithTaiKhoanByMaNguoiDung(maNguoiDung)
+        return nguoiDungRepository.findActiveCustomerById(maNguoiDung)
                 .orElseThrow(() -> new ResourceNotFoundException("khách hàng", maNguoiDung));
     }
 
     private NguoiDungResponse updateCustomerFields(NguoiDung nguoiDung, NguoiDungRequest request) {
         String soDienThoai = QuerySupport.blankToNull(request.soDienThoai());
         if (soDienThoai != null
-                && nguoiDungRepository.existsBySoDienThoaiAndMaNguoiDungNot(soDienThoai, nguoiDung.getMaNguoiDung())) {
+                && nguoiDungRepository.existsOtherActiveCustomerWithPhone(soDienThoai, nguoiDung.getMaNguoiDung())) {
             throw new ConflictException(DUPLICATE_PHONE);
         }
         applyCustomerFields(nguoiDung, request, soDienThoai);

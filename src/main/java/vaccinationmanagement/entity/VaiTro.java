@@ -3,6 +3,8 @@ package vaccinationmanagement.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "vai_tro")
 @Getter
@@ -22,4 +24,11 @@ public class VaiTro {
 
     @Column(name = "mo_ta", length = 255)
     private String moTa;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

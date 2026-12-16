@@ -2,7 +2,6 @@ package vaccinationmanagement.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,45 +16,44 @@ import java.util.Optional;
 public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
 
     String SEARCH_FILTER = """
-            where :keyword is null
-               or lower(n.hoTen) like :keyword
-               or n.soDienThoai like :keyword
-               or lower(t.email) like :keyword
-               or lower(t.tenDangNhap) like :keyword
+            where n.thoiGianXoa is null
+              and (:keyword is null
+                   or lower(n.hoTen) like :keyword
+                   or n.soDienThoai like :keyword
+                   or lower(t.email) like :keyword
+                   or lower(t.tenDangNhap) like :keyword)
             """;
 
     Optional<NguoiDung> findByTaiKhoan_MaTaiKhoan(Long maTaiKhoan);
 
-    @EntityGraph(attributePaths = "taiKhoan")
-    Optional<NguoiDung> findWithTaiKhoanByTaiKhoan_MaTaiKhoan(Long maTaiKhoan);
-
-    @EntityGraph(attributePaths = "taiKhoan")
-    Optional<NguoiDung> findWithTaiKhoanByMaNguoiDung(Long maNguoiDung);
-
     List<NguoiDung> findByTaiKhoan_MaTaiKhoanIn(Collection<Long> maTaiKhoans);
 
-    boolean existsBySoDienThoai(String soDienThoai);
+    @Query("""
+            select n from NguoiDung n left join fetch n.taiKhoan
+            where n.maNguoiDung = :maNguoiDung and n.thoiGianXoa is null
+            """)
+    Optional<NguoiDung> findActiveCustomerById(@Param("maNguoiDung") Long maNguoiDung);
 
-    boolean existsBySoDienThoaiAndMaNguoiDungNot(String soDienThoai, Long maNguoiDung);
+    @Query("""
+            select n from NguoiDung n join fetch n.taiKhoan t
+            where t.maTaiKhoan = :maTaiKhoan and n.thoiGianXoa is null
+            """)
+    Optional<NguoiDung> findActiveCustomerByAccountId(@Param("maTaiKhoan") Long maTaiKhoan);
+
+    @Query("""
+            select count(n) > 0 from NguoiDung n
+            where n.soDienThoai = :soDienThoai and n.thoiGianXoa is null
+            """)
+    boolean existsActiveCustomerWithPhone(@Param("soDienThoai") String soDienThoai);
+
+    @Query("""
+            select count(n) > 0 from NguoiDung n
+            where n.soDienThoai = :soDienThoai and n.maNguoiDung <> :maNguoiDung and n.thoiGianXoa is null
+            """)
+    boolean existsOtherActiveCustomerWithPhone(@Param("soDienThoai") String soDienThoai,
+                                               @Param("maNguoiDung") Long maNguoiDung);
 
     @Query(value = "select n from NguoiDung n left join fetch n.taiKhoan t " + SEARCH_FILTER,
             countQuery = "select count(n) from NguoiDung n left join n.taiKhoan t " + SEARCH_FILTER)
     Page<NguoiDung> searchCustomers(@Param("keyword") String keyword, Pageable pageable);
-
-    @Query("""
-            select count(n) from NguoiDung n
-            where n.maNguoiDung = :maNguoiDung
-              and (exists (select 1 from DangKyTiem x where x.nguoiDung = n)
-                   or exists (select 1 from HoSoBenhAn x where x.nguoiDung = n)
-                   or exists (select 1 from GiaoDichKhachHang x where x.nguoiDung = n)
-                   or exists (select 1 from NhacLichTiem x where x.nguoiDung = n)
-                   or exists (select 1 from PhanHoiSauTiem x where x.nguoiDung = n)
-                   or exists (select 1 from PhanHoiCapCao x where x.nguoiDung = n)
-                   or exists (select 1 from ThacMacTuVan x where x.nguoiDung = n))
-            """)
-    long countCustomersWithRelatedRecords(@Param("maNguoiDung") Long maNguoiDung);
-
-    default boolean hasRelatedRecords(Long maNguoiDung) {
-        return countCustomersWithRelatedRecords(maNguoiDung) > 0;
-    }
 }

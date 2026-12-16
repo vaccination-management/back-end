@@ -16,7 +16,8 @@ import java.util.Optional;
 public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
 
     String SEARCH_FILTER = """
-            where (:tenVaiTro is null or v.tenVaiTro = :tenVaiTro)
+            where t.thoiGianXoa is null
+              and (:tenVaiTro is null or v.tenVaiTro = :tenVaiTro)
               and (:trangThai is null or t.trangThai = :trangThai)
               and (:keyword is null
                    or lower(t.tenDangNhap) like :keyword
@@ -33,14 +34,18 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, Long> {
     @EntityGraph(attributePaths = "vaiTro")
     Optional<TaiKhoan> findByEmail(String email);
 
-    @EntityGraph(attributePaths = "vaiTro")
-    Optional<TaiKhoan> findWithVaiTroByMaTaiKhoan(Long maTaiKhoan);
+    @Query("select t from TaiKhoan t join fetch t.vaiTro where t.maTaiKhoan = :maTaiKhoan and t.thoiGianXoa is null")
+    Optional<TaiKhoan> findActiveAccountById(@Param("maTaiKhoan") Long maTaiKhoan);
 
     boolean existsByTenDangNhap(String tenDangNhap);
 
     boolean existsByEmail(String email);
 
-    boolean existsByVaiTro_MaVaiTro(Long maVaiTro);
+    @Query("""
+            select count(t) > 0 from TaiKhoan t
+            where t.vaiTro.maVaiTro = :maVaiTro and t.thoiGianXoa is null
+            """)
+    boolean existsActiveAccountWithRole(@Param("maVaiTro") Long maVaiTro);
 
     @Query(value = "select t from TaiKhoan t join fetch t.vaiTro v " + SEARCH_FILTER,
             countQuery = "select count(t) from TaiKhoan t join t.vaiTro v " + SEARCH_FILTER)
