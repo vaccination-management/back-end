@@ -83,7 +83,7 @@ class CustomerControllerTests {
                 .soDienThoai(WALK_IN_PHONE)
                 .build());
         adminToken = bearer(createAccount("junit_cus_admin", RoleNames.ADMIN));
-        staffToken = bearer(createAccount("junit_cus_staff", RoleNames.NHAN_VIEN));
+        staffToken = bearer(createAccount("junit_cus_staff", RoleNames.NV_HO_TRO));
         customerToken = bearer(customerAccount);
     }
 
@@ -91,6 +91,23 @@ class CustomerControllerTests {
     void customerCannotListCustomers() throws Exception {
         mockMvc.perform(get("/api/v1/users").header("Authorization", customerToken))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void warehouseAndFinanceStaffCannotListCustomers() throws Exception {
+        for (String role : new String[]{RoleNames.NV_KHO, RoleNames.NV_TAI_CHINH}) {
+            String token = bearer(createAccount("junit_cus_" + role.toLowerCase(), role));
+            mockMvc.perform(get("/api/v1/users").header("Authorization", token))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
+    void medicalStaffCanListCustomers() throws Exception {
+        String medicalToken = bearer(createAccount("junit_cus_medical", RoleNames.NV_Y_TE));
+
+        mockMvc.perform(get("/api/v1/users").header("Authorization", medicalToken))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -151,7 +168,8 @@ class CustomerControllerTests {
                 .andExpect(jsonPath("$.maTaiKhoan").doesNotExist())
                 .andExpect(jsonPath("$.hoTen").value("Đỗ Thị Tại Quầy"))
                 .andExpect(jsonPath("$.ngaySinh").value("1995-06-20"))
-                .andExpect(jsonPath("$.gioiTinh").value("NU"));
+                .andExpect(jsonPath("$.gioiTinh").value("NU"))
+                .andExpect(jsonPath("$.nguoiGiamHo").value("Đỗ Văn Cha"));
     }
 
     @Test
@@ -326,7 +344,8 @@ class CustomerControllerTests {
                   "ngaySinh": "1995-06-20",
                   "gioiTinh": "NU",
                   "diaChi": "Thủ Đức, TP.HCM",
-                  "soDienThoai": %s
+                  "soDienThoai": %s,
+                  "nguoiGiamHo": "Đỗ Văn Cha"
                 }
                 """.formatted(hoTen, soDienThoai == null ? "null" : "\"" + soDienThoai + "\"");
     }

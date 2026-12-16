@@ -108,5 +108,6 @@ public class CustomerServiceImpl implements CustomerService {
         nguoiDung.setGioiTinh(request.gioiTinh());
         nguoiDung.setDiaChi(QuerySupport.blankToNull(request.diaChi()));
         nguoiDung.setSoDienThoai(soDienThoai);
+        nguoiDung.setNguoiGiamHo(QuerySupport.blankToNull(request.nguoiGiamHo()));
     }
 }

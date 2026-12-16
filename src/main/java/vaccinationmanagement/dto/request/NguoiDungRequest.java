@@ -19,6 +19,9 @@ public record NguoiDungRequest(
         String diaChi,
 
         @Pattern(regexp = "^0\\d{9}$", message = "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0")
-        String soDienThoai
+        String soDienThoai,
+
+        @Size(max = 100, message = "Người giám hộ tối đa 100 ký tự")
+        String nguoiGiamHo
 ) {
 }

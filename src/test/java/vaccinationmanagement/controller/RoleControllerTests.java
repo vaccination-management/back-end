@@ -58,7 +58,7 @@ class RoleControllerTests {
     @Test
     void nonAdminCannotAccessRoleManagement() throws Exception {
         String staffToken = "Bearer " + jwtService.generateAccessToken(
-                createAccount("junit_role_staff", RoleNames.NHAN_VIEN));
+                createAccount("junit_role_staff", RoleNames.NV_KHO));
 
         mockMvc.perform(get("/api/v1/roles").header("Authorization", staffToken))
                 .andExpect(status().isForbidden());
@@ -69,7 +69,8 @@ class RoleControllerTests {
         mockMvc.perform(get("/api/v1/roles").header("Authorization", adminToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].tenVaiTro")
-                        .value(hasItems(RoleNames.ADMIN, RoleNames.NHAN_VIEN, RoleNames.NGUOI_DUNG)));
+                        .value(hasItems(RoleNames.ADMIN, RoleNames.NV_Y_TE, RoleNames.NV_KHO,
+                                RoleNames.NV_TAI_CHINH, RoleNames.NV_HO_TRO, RoleNames.NGUOI_DUNG)));
     }
 
     @Test
@@ -158,7 +159,7 @@ class RoleControllerTests {
     @Test
     void softDeletedRoleCannotBeAssignedToAccount() throws Exception {
         Long customRoleId = createCustomRole();
-        TaiKhoan account = createAccount("junit_role_target", RoleNames.NHAN_VIEN);
+        TaiKhoan account = createAccount("junit_role_target", RoleNames.NV_Y_TE);
         mockMvc.perform(delete("/api/v1/roles/{id}", customRoleId).header("Authorization", adminToken))
                 .andExpect(status().isNoContent());
 
@@ -173,7 +174,7 @@ class RoleControllerTests {
 
     @Test
     void systemRoleCannotBeDeleted() throws Exception {
-        mockMvc.perform(delete("/api/v1/roles/{id}", roleId(RoleNames.NHAN_VIEN)).header("Authorization", adminToken))
+        mockMvc.perform(delete("/api/v1/roles/{id}", roleId(RoleNames.NV_Y_TE)).header("Authorization", adminToken))
                 .andExpect(status().isBadRequest());
     }
 

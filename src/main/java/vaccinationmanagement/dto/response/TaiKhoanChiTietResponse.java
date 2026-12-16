@@ -24,6 +24,7 @@ public record TaiKhoanChiTietResponse(
         GioiTinh gioiTinh,
         String diaChi,
         String soDienThoai,
+        String nguoiGiamHo,
         String cmnd
 ) {
 
@@ -42,6 +43,7 @@ public record TaiKhoanChiTietResponse(
                 nguoiDung != null ? nguoiDung.getGioiTinh() : null,
                 nguoiDung != null ? nguoiDung.getDiaChi() : nhanVien != null ? nhanVien.getDiaChi() : null,
                 nguoiDung != null ? nguoiDung.getSoDienThoai() : null,
+                nguoiDung != null ? nguoiDung.getNguoiGiamHo() : null,
                 nhanVien != null ? nhanVien.getCmnd() : null);
     }
 }

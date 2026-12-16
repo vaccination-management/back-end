@@ -3,7 +3,7 @@ package vaccinationmanagement.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "vac_xin")
@@ -37,15 +37,15 @@ public class VacXin {
     @Column(name = "ham_luong", length = 100)
     private String hamLuong;
 
-    @Column(name = "han_su_dung")
-    private LocalDate hanSuDung;
-
     @Column(name = "dieu_kien_bao_quan", length = 255)
     private String dieuKienBaoQuan;
 
     @Column(name = "do_tuoi_tiem_chung", length = 100)
     private String doTuoiTiemChung;
 
-    @Column(name = "tinh_trang", length = 50)
-    private String tinhTrang;
+    @Column(name = "gia_ban", precision = 18, scale = 2)
+    private BigDecimal giaBan;
+
+    @Column(name = "don_vi_tinh", length = 20)
+    private String donViTinh;
 }

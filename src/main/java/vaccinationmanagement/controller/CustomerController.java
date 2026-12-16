@@ -37,7 +37,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Danh sách khách hàng, tìm theo họ tên, số điện thoại, email, tên đăng nhập")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NHAN_VIEN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping
     public PageResponse<NguoiDungResponse> searchCustomers(
             @Parameter(description = "Họ tên, số điện thoại, email hoặc tên đăng nhập")
@@ -48,14 +48,14 @@ public class CustomerController {
     }
 
     @Operation(summary = "Chi tiết khách hàng")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NHAN_VIEN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping("/{id}")
     public NguoiDungResponse getCustomerById(@PathVariable Long id) {
         return customerService.getCustomerById(id);
     }
 
     @Operation(summary = "Tạo khách hàng tại quầy, không kèm tài khoản")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NHAN_VIEN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NguoiDungResponse createCustomer(@Valid @RequestBody NguoiDungRequest request) {
@@ -63,7 +63,7 @@ public class CustomerController {
     }
 
     @Operation(summary = "Cập nhật thông tin khách hàng")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NHAN_VIEN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PutMapping("/{id}")
     public NguoiDungResponse updateCustomer(@PathVariable Long id, @Valid @RequestBody NguoiDungRequest request) {
         return customerService.updateCustomer(id, request);

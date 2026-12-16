@@ -15,7 +15,8 @@ public record ThacMacTuVanResponse(
         String email,
         String noiDungCauHoi,
         String noiDungTraLoi,
-        LocalDateTime ngayTao
+        LocalDateTime ngayTao,
+        boolean laCauHoiThuongGap
 ) {
 
     public static ThacMacTuVanResponse fromEntity(ThacMacTuVan e) {
@@ -30,6 +31,7 @@ public record ThacMacTuVanResponse(
                 e.getEmail(),
                 e.getNoiDungCauHoi(),
                 e.getNoiDungTraLoi(),
-                e.getNgayTao());
+                e.getNgayTao(),
+                e.isLaCauHoiThuongGap());
     }
 }

@@ -42,6 +42,9 @@ public class NguoiDung {
     @Column(name = "so_dien_thoai", length = 15)
     private String soDienThoai;
 
+    @Column(name = "nguoi_giam_ho", length = 100)
+    private String nguoiGiamHo;
+
     @Column(name = "thoi_gian_xoa")
     private LocalDateTime thoiGianXoa;
 

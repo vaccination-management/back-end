@@ -14,6 +14,8 @@ public record KhoVacXinRequest(
 
         LocalDate ngayNhan,
 
+        LocalDate hanSuDung,
+
         @PositiveOrZero(message = "Số lượng tồn không được âm")
         Integer soLuongTon,
 

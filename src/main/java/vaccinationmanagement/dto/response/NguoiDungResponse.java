@@ -15,7 +15,8 @@ public record NguoiDungResponse(
         LocalDate ngaySinh,
         GioiTinh gioiTinh,
         String diaChi,
-        String soDienThoai
+        String soDienThoai,
+        String nguoiGiamHo
 ) {
 
     public static NguoiDungResponse fromEntity(NguoiDung e) {
@@ -29,6 +30,7 @@ public record NguoiDungResponse(
                 e.getNgaySinh(),
                 e.getGioiTinh(),
                 e.getDiaChi(),
-                e.getSoDienThoai());
+                e.getSoDienThoai(),
+                e.getNguoiGiamHo());
     }
 }

@@ -2,7 +2,7 @@ package vaccinationmanagement.dto.response;
 
 import vaccinationmanagement.entity.VacXin;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 
 public record VacXinResponse(
         Long maVacXin,
@@ -12,10 +12,10 @@ public record VacXinResponse(
         String soGiayPhep,
         String nuocSanXuat,
         String hamLuong,
-        LocalDate hanSuDung,
         String dieuKienBaoQuan,
         String doTuoiTiemChung,
-        String tinhTrang
+        BigDecimal giaBan,
+        String donViTinh
 ) {
 
     public static VacXinResponse fromEntity(VacXin e) {
@@ -27,9 +27,9 @@ public record VacXinResponse(
                 e.getSoGiayPhep(),
                 e.getNuocSanXuat(),
                 e.getHamLuong(),
-                e.getHanSuDung(),
                 e.getDieuKienBaoQuan(),
                 e.getDoTuoiTiemChung(),
-                e.getTinhTrang());
+                e.getGiaBan(),
+                e.getDonViTinh());
     }
 }
