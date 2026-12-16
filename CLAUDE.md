@@ -24,7 +24,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 ## Layout (`src/main/java/vaccinationmanagement`)
 - `entity/` 20 ERD tables + `RefreshToken`, `PasswordResetToken`; enums in `entity/enumeration/`
 - `repository/` Spring Data JPA, one per entity
-- `service/` interfaces, `service/impl/` implementations (`AuthServiceImpl`, `PasswordServiceImpl`)
+- `service/` interfaces, `service/impl/` implementations, `service/support/QuerySupport` (sort whitelist, `like` pattern, blank→null)
 - `controller/` REST controllers, base path `/api/v1`
 - `dto/request`, `dto/response` Java records with Bean Validation (Vietnamese messages)
 - `security/` `JwtService`, `RoleNames`, `SecureTokenGenerator`
@@ -38,7 +38,9 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Lombok on entities: `@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder` — never `@Data`.
 - Never return entities from controllers; map to response records (`XxxResponse.fromEntity`).
 - Method names state the resource: `createRole`, `getAccountById`, `updateAccountStatus`, `searchAccounts` — never bare `create`/`update`/`delete`/`getById`/`search` (services, controllers, custom repository queries, private helpers).
-- Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service and throw `BadRequestException` for others. Max page size 100.
+- Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service via `QuerySupport.validateSortFields`. Max page size 100.
+- Deletes: check referencing rows explicitly (repository `exists` query) and throw `ConflictException` before deleting; don't rely on catching FK violations at flush.
+- Access rules: staff endpoints use `hasAnyRole('ADMIN', 'NHAN_VIEN')` (no role hierarchy configured).
 - Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
 - **No comments or Javadoc in code/yml.** Explain decisions in the PR/chat instead.
 - Swagger: `@Tag` on controller, `@Operation(summary = "...")` per endpoint, `@SecurityRequirements` (empty) on public endpoints.
