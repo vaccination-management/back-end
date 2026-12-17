@@ -79,12 +79,12 @@ SET IDENTITY_INSERT vac_xin OFF;
 
 /* ---------- 7. kho_vac_xin ---------- */
 SET IDENTITY_INSERT kho_vac_xin ON;
-INSERT INTO kho_vac_xin (ma_lo_kho, ma_vac_xin, so_lo, ngay_nhan, han_su_dung, so_luong_ton, tinh_trang) VALUES
-(1, 1, N'VXG-2610A', '2026-10-05', '2027-06-30', 180, N'Đang sử dụng'),
-(2, 2, N'GDS-2609B', '2026-09-20', '2028-01-31', 95,  N'Đang sử dụng'),
-(3, 3, N'HXM-2611C', '2026-11-12', '2027-09-30', 120, N'Đang sử dụng'),
-(4, 4, N'EGB-2608D', '2026-08-15', '2027-12-31', 8,   N'Sắp hết'),
-(5, 5, N'VRV-2605E', '2026-05-10', '2027-03-31', 0,   N'Hết hàng');
+INSERT INTO kho_vac_xin (ma_lo_kho, ma_vac_xin, so_lo, ngay_nhan, han_su_dung, so_luong_ton) VALUES
+(1, 1, N'VXG-2610A', '2026-10-05', '2027-06-30', 180),
+(2, 2, N'GDS-2609B', '2026-09-20', '2028-01-31', 95),
+(3, 3, N'HXM-2611C', '2026-11-12', '2027-09-30', 120),
+(4, 4, N'EGB-2608D', '2026-08-15', '2027-12-31', 8),
+(5, 5, N'VRV-2605E', '2026-05-10', '2027-03-31', 0);
 SET IDENTITY_INSERT kho_vac_xin OFF;
 
 /* ---------- 8. phieu_nhap_xuat_kho ---------- */
