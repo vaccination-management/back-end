@@ -50,7 +50,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 ## Auth
 - Roles (SRS 5.1): `ADMIN`, staff `NV_Y_TE` (y tế), `NV_KHO` (kho), `NV_TAI_CHINH` (tài chính), `NV_HO_TRO` (hỗ trợ khách hàng), and `NGUOI_DUNG` (customer); constants in `RoleNames`, created at startup by `RoleDataInitializer`. Claim `roles` → `ROLE_*`, use `@PreAuthorize("hasRole('ADMIN')")`. Current account id: `JwtService.getAccountId(jwt)` with `@AuthenticationPrincipal Jwt jwt`.
 - Access token 15m; refresh token = random 32 bytes, stored as SHA-256 hash, rotated on refresh, reuse revokes all sessions.
-- Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS`; everything else requires a Bearer token.
+- Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS` and `PUBLIC_GET_ENDPOINTS` (e.g. vaccine catalog); mark them `@SecurityRequirements` in Swagger. Everything else requires a Bearer token.
 - Register returns account info only (no tokens); login returns tokens + account. Register rejects duplicate username/email/phone (409).
 - Staff-created customer accounts (`POST /users/{id}/account`) get a random unknown password; the customer sets it through an emailed reset link (`PasswordResetLinkIssuer`, valid `ACCOUNT_SETUP_EXPIRATION`, default 24h) on the same `/reset-password` page.
 - Admin-created employees (`POST /employees`) get the temporary password the admin typed (SRS 6.2.2); if an email is given they also receive a change-password link (same issuer and expiry). The email never contains the password.
