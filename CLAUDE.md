@@ -40,6 +40,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Never return entities from controllers; map to response records (`XxxResponse.fromEntity`).
 - Method names state the resource: `createRole`, `getAccountById`, `updateAccountStatus`, `searchAccounts` — never bare `create`/`update`/`delete`/`getById`/`search` (services, controllers, custom repository queries, private helpers).
 - Paged lists: `@ParameterObject @PageableDefault(...) Pageable` → return `PageResponse<T>` (never raw `Page`); whitelist allowed sort fields in the service via `QuerySupport.validateSortFields`. Max page size 100.
+- **Updates record their time.** Every entity with an update API extends `entity/AuditableEntity` (`@UpdateTimestamp thoiGianCapNhat` → `thoi_gian_cap_nhat`, set automatically on insert and every update, including soft delete; `@ColumnDefault("CURRENT_TIMESTAMP")` because Hibernate makes the column NOT NULL and SQL Server needs a default to add it to non-empty tables). Never set it by hand.
 - **All deletes are soft deletes.** Deletable entities have `@Column(name = "thoi_gian_xoa") LocalDateTime thoiGianXoa` + `daXoa()`; delete = set `thoiGianXoa = now()`, never `repository.delete`. Every read/list/lookup query filters `thoiGianXoa is null` (`findActiveXxxById`, search queries); associations from other tables still load deleted rows so history stays intact. Uniqueness checks that are only app-level ignore deleted rows; DB `unique` columns stay reserved by deleted rows (return a clear 409). Block a delete with `ConflictException` only for a business reason (e.g. role still assigned), checked explicitly before deleting.
 - Access rules: list `ADMIN` plus the SRS staff group(s) explicitly, e.g. `hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')` (no role hierarchy configured). The per-endpoint roles are in the agreed API checklist.
 - Errors: throw `BadRequestException` (400), `UnauthorizedException` (401), `ForbiddenException` (403), `ResourceNotFoundException` (404), `ConflictException` (409). User-facing messages in Vietnamese.
@@ -52,6 +53,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Public endpoints are listed in `SecurityConfig.PUBLIC_POST_ENDPOINTS`; everything else requires a Bearer token.
 - Register returns account info only (no tokens); login returns tokens + account. Register rejects duplicate username/email/phone (409).
 - Staff-created customer accounts (`POST /users/{id}/account`) get a random unknown password; the customer sets it through an emailed reset link (`PasswordResetLinkIssuer`, valid `ACCOUNT_SETUP_EXPIRATION`, default 24h) on the same `/reset-password` page.
+- Admin-created employees (`POST /employees`) get the temporary password the admin typed (SRS 6.2.2); if an email is given they also receive a change-password link (same issuer and expiry). The email never contains the password.
 - Password change/reset revokes all refresh tokens. Emails are sent `@Async` via `@TransactionalEventListener` (after commit); SMTP failures are only logged.
 
 ## Testing
