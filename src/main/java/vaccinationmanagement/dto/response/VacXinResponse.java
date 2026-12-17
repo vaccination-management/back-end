@@ -1,6 +1,7 @@
 package vaccinationmanagement.dto.response;
 
 import vaccinationmanagement.entity.VacXin;
+import vaccinationmanagement.entity.enumeration.TinhTrangVacXin;
 
 import java.math.BigDecimal;
 
@@ -15,10 +16,12 @@ public record VacXinResponse(
         String dieuKienBaoQuan,
         String doTuoiTiemChung,
         BigDecimal giaBan,
-        String donViTinh
+        String donViTinh,
+        long soLuongTon,
+        TinhTrangVacXin tinhTrang
 ) {
 
-    public static VacXinResponse fromEntity(VacXin e) {
+    public static VacXinResponse fromEntity(VacXin e, long soLuongTon) {
         return new VacXinResponse(
                 e.getMaVacXin(),
                 e.getTenVacXin(),
@@ -30,6 +33,8 @@ public record VacXinResponse(
                 e.getDieuKienBaoQuan(),
                 e.getDoTuoiTiemChung(),
                 e.getGiaBan(),
-                e.getDonViTinh());
+                e.getDonViTinh(),
+                soLuongTon,
+                soLuongTon > 0 ? TinhTrangVacXin.CON_HANG : TinhTrangVacXin.HET_HANG);
     }
 }
