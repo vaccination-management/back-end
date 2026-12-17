@@ -60,6 +60,27 @@ public class AuthMailListener {
 
     @Async
     @TransactionalEventListener
+    public void onEmployeeAccountCreated(EmployeeAccountCreatedEvent event) {
+        String hieuLuc = formatValidity(event.validity());
+        try {
+            emailService.sendTemplate(
+                    event.email(),
+                    "Tài khoản nhân viên của bạn đã được tạo",
+                    "mail/employee-account-created",
+                    "Hãy đổi mật khẩu tạm do quản trị viên cấp. Liên kết có hiệu lực trong " + hieuLuc + ".",
+                    Map.of(
+                            "hoTen", event.hoTen(),
+                            "tenDangNhap", event.tenDangNhap(),
+                            "vaiTro", event.vaiTro(),
+                            "changePasswordLink", event.changePasswordLink(),
+                            "hieuLuc", hieuLuc));
+        } catch (Exception e) {
+            log.error("Could not send employee account created email to {}", event.email(), e);
+        }
+    }
+
+    @Async
+    @TransactionalEventListener
     public void onPasswordChanged(PasswordChangedEvent event) {
         try {
             emailService.sendTemplate(

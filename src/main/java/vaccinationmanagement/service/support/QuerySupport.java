@@ -25,6 +25,11 @@ public final class QuerySupport {
         return value == null ? null : "%" + value.toLowerCase(Locale.ROOT) + "%";
     }
 
+    public static String toUpperCaseOrNull(String value) {
+        String trimmed = blankToNull(value);
+        return trimmed == null ? null : trimmed.toUpperCase(Locale.ROOT);
+    }
+
     public static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }

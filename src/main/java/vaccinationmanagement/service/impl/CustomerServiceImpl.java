@@ -19,13 +19,12 @@ import vaccinationmanagement.exception.ConflictException;
 import vaccinationmanagement.exception.ResourceNotFoundException;
 import vaccinationmanagement.mail.CustomerAccountCreatedEvent;
 import vaccinationmanagement.repository.NguoiDungRepository;
-import vaccinationmanagement.repository.PasswordResetTokenRepository;
-import vaccinationmanagement.repository.RefreshTokenRepository;
 import vaccinationmanagement.repository.TaiKhoanRepository;
 import vaccinationmanagement.repository.VaiTroRepository;
 import vaccinationmanagement.security.RoleNames;
 import vaccinationmanagement.security.SecureTokenGenerator;
 import vaccinationmanagement.service.CustomerService;
+import vaccinationmanagement.service.support.AccountSoftDeleter;
 import vaccinationmanagement.service.support.PasswordResetLinkIssuer;
 import vaccinationmanagement.service.support.QuerySupport;
 
@@ -44,8 +43,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final NguoiDungRepository nguoiDungRepository;
     private final TaiKhoanRepository taiKhoanRepository;
     private final VaiTroRepository vaiTroRepository;
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final AccountSoftDeleter accountSoftDeleter;
     private final PasswordEncoder passwordEncoder;
     private final SecureTokenGenerator tokenGenerator;
     private final PasswordResetLinkIssuer passwordResetLinkIssuer;
@@ -100,11 +98,8 @@ public class CustomerServiceImpl implements CustomerService {
         LocalDateTime thoiGianXoa = LocalDateTime.now();
         nguoiDung.setThoiGianXoa(thoiGianXoa);
 
-        TaiKhoan taiKhoan = nguoiDung.getTaiKhoan();
-        if (taiKhoan != null) {
-            taiKhoan.setThoiGianXoa(thoiGianXoa);
-            refreshTokenRepository.revokeAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
-            passwordResetTokenRepository.invalidateAllByMaTaiKhoan(taiKhoan.getMaTaiKhoan());
+        if (nguoiDung.getTaiKhoan() != null) {
+            accountSoftDeleter.softDeleteAccount(nguoiDung.getTaiKhoan(), thoiGianXoa);
         }
     }
 
