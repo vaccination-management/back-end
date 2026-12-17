@@ -3,6 +3,8 @@ package vaccinationmanagement.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "nhan_vien")
 @Getter
@@ -10,7 +12,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class NhanVien {
+public class NhanVien extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,4 +34,11 @@ public class NhanVien {
 
     @Column(name = "mo_ta", length = 500)
     private String moTa;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

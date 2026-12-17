@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ import vaccinationmanagement.security.RoleNames;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -62,6 +64,9 @@ class CustomerControllerTests {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private TaiKhoan customerAccount;
     private NguoiDung customer;
@@ -194,6 +199,23 @@ class CustomerControllerTests {
                 .andExpect(jsonPath("$.errors.hoTen").exists())
                 .andExpect(jsonPath("$.errors.soDienThoai").exists())
                 .andExpect(jsonPath("$.errors.ngaySinh").exists());
+    }
+
+    @Test
+    void updateCustomerRecordsUpdateTime() throws Exception {
+        Long id = walkInCustomer.getMaNguoiDung();
+        jdbcTemplate.update("update nguoi_dung set thoi_gian_cap_nhat = '2000-01-01' where ma_nguoi_dung = ?", id);
+
+        mockMvc.perform(put("/api/v1/users/{id}", id)
+                        .header("Authorization", staffToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(customerJson("Võ Khách Vãng Lai", WALK_IN_PHONE)))
+                .andExpect(status().isOk());
+
+        nguoiDungRepository.flush();
+        LocalDateTime thoiGianCapNhat = jdbcTemplate.queryForObject(
+                "select thoi_gian_cap_nhat from nguoi_dung where ma_nguoi_dung = ?", LocalDateTime.class, id);
+        assertThat(thoiGianCapNhat).isAfter(LocalDateTime.of(2000, 1, 2, 0, 0));
     }
 
     @Test
