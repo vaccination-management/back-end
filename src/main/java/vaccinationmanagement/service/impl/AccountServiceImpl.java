@@ -26,7 +26,6 @@ import vaccinationmanagement.service.AccountService;
 import vaccinationmanagement.service.support.QuerySupport;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -49,7 +48,7 @@ public class AccountServiceImpl implements AccountService {
                                                                 TrangThaiTaiKhoan trangThai, Pageable pageable) {
         QuerySupport.validateSortFields(pageable.getSort(), SORTABLE_FIELDS);
         Page<TaiKhoan> page = taiKhoanRepository.searchAccounts(
-                QuerySupport.toLikePattern(keyword), toRoleName(vaiTro), trangThai, pageable);
+                QuerySupport.toLikePattern(keyword), QuerySupport.toUpperCaseOrNull(vaiTro), trangThai, pageable);
         return PageResponse.from(page, this::toAccountDetails);
     }
 
@@ -134,10 +133,5 @@ public class AccountServiceImpl implements AccountService {
                 .map(t -> TaiKhoanChiTietResponse.of(
                         t, nguoiDungs.get(t.getMaTaiKhoan()), nhanViens.get(t.getMaTaiKhoan())))
                 .toList();
-    }
-
-    private static String toRoleName(String vaiTro) {
-        String value = QuerySupport.blankToNull(vaiTro);
-        return value == null ? null : value.toUpperCase(Locale.ROOT);
     }
 }
