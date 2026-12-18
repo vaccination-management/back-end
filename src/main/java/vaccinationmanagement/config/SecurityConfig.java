@@ -38,7 +38,9 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_GET_ENDPOINTS = {
             "/api/v1/vaccines",
-            "/api/v1/vaccines/*"
+            "/api/v1/vaccines/*",
+            "/api/v1/vaccination-schedules",
+            "/api/v1/vaccination-schedules/*"
     };
 
     private static final String[] SWAGGER_ENDPOINTS = {
