@@ -2,7 +2,9 @@ package vaccinationmanagement.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -61,6 +63,10 @@ public interface LichTiemChungRepository extends JpaRepository<LichTiemChung, Lo
             where l.maLichTiem = :maLichTiem and l.thoiGianXoa is null
             """)
     Optional<LichTiemChung> findActiveScheduleById(@Param("maLichTiem") Long maLichTiem);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select l from LichTiemChung l where l.maLichTiem = :maLichTiem and l.thoiGianXoa is null")
+    Optional<LichTiemChung> findActiveScheduleByIdForUpdate(@Param("maLichTiem") Long maLichTiem);
 
     @Query(value = "select l from LichTiemChung l join fetch l.vacXin v left join fetch l.nhanVien " + SEARCH_FILTER,
             countQuery = "select count(l) from LichTiemChung l join l.vacXin v " + SEARCH_FILTER)

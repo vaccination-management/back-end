@@ -17,6 +17,7 @@ import vaccinationmanagement.entity.enumeration.TrangThaiDangKy;
 import vaccinationmanagement.exception.BadRequestException;
 import vaccinationmanagement.exception.ConflictException;
 import vaccinationmanagement.exception.ResourceNotFoundException;
+import vaccinationmanagement.mail.RegistrationNotifier;
 import vaccinationmanagement.repository.DangKyTiemRepository;
 import vaccinationmanagement.repository.LichTiemChungRepository;
 import vaccinationmanagement.repository.NhanVienRepository;
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,6 +45,7 @@ public class VaccinationScheduleServiceImpl implements VaccinationScheduleServic
     private final DangKyTiemRepository dangKyTiemRepository;
     private final VacXinRepository vacXinRepository;
     private final NhanVienRepository nhanVienRepository;
+    private final RegistrationNotifier registrationNotifier;
 
     @Override
     @Transactional(readOnly = true)
@@ -83,7 +86,7 @@ public class VaccinationScheduleServiceImpl implements VaccinationScheduleServic
     @Override
     @Transactional
     public LichTiemChungResponse updateSchedule(Long maLichTiem, LichTiemChungRequest request) {
-        LichTiemChung lich = findScheduleById(maLichTiem);
+        LichTiemChung lich = lockScheduleById(maLichTiem);
         ensureNotStarted(lich, "sửa");
         long soChoDaDangKy = bookedSlotsOf(List.of(maLichTiem)).getOrDefault(maLichTiem, 0L);
 
@@ -98,14 +101,19 @@ public class VaccinationScheduleServiceImpl implements VaccinationScheduleServic
         NhanVien nhanVien = lockMedicalStaff(request.maNhanVien());
         ensureNoScheduleConflicts(maLichTiem, vacXin, nhanVien, request);
 
+        boolean doiThoiGianHoacDiaDiem = !Objects.equals(lich.getThoiGianTiem(), request.thoiGianTiem())
+                || !Objects.equals(lich.getDiaDiem(), request.diaDiem().trim());
         applyScheduleFields(lich, request, vacXin, nhanVien);
+        if (doiThoiGianHoacDiaDiem && soChoDaDangKy > 0) {
+            notifyScheduleChanged(maLichTiem);
+        }
         return LichTiemChungResponse.fromEntity(lich, soChoDaDangKy);
     }
 
     @Override
     @Transactional
     public void deleteSchedule(Long maLichTiem) {
-        LichTiemChung lich = findScheduleById(maLichTiem);
+        LichTiemChung lich = lockScheduleById(maLichTiem);
         ensureNotStarted(lich, "xóa");
         long soChoDaDangKy = bookedSlotsOf(List.of(maLichTiem)).getOrDefault(maLichTiem, 0L);
         if (soChoDaDangKy > 0) {
@@ -128,6 +136,19 @@ public class VaccinationScheduleServiceImpl implements VaccinationScheduleServic
     private LichTiemChung findScheduleById(Long maLichTiem) {
         return lichTiemChungRepository.findActiveScheduleById(maLichTiem)
                 .orElseThrow(() -> new ResourceNotFoundException("lịch tiêm", maLichTiem));
+    }
+
+    private LichTiemChung lockScheduleById(Long maLichTiem) {
+        return lichTiemChungRepository.findActiveScheduleByIdForUpdate(maLichTiem)
+                .orElseThrow(() -> new ResourceNotFoundException("lịch tiêm", maLichTiem));
+    }
+
+    private void notifyScheduleChanged(Long maLichTiem) {
+        dangKyTiemRepository.findRegistrationsByScheduleAndStatuses(maLichTiem, TrangThaiDangKy.activeStatuses())
+                .forEach(dangKy -> registrationNotifier.notifyRegistrationCustomer(dangKy,
+                        "Lịch tiêm của bạn đã thay đổi",
+                        "Trung tâm đã thay đổi thời gian hoặc địa điểm của đợt tiêm bạn đăng ký. "
+                                + "Thông tin mới ở bên dưới; nếu không phù hợp, bạn có thể đổi sang đợt khác hoặc hủy đăng ký."));
     }
 
     private VacXin lockActiveVaccine(Long maVacXin) {

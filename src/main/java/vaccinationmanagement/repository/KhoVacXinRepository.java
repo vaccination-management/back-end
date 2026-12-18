@@ -69,6 +69,25 @@ public interface KhoVacXinRepository extends JpaRepository<KhoVacXin, Long> {
             """)
     Optional<KhoVacXin> findActiveLotForUpdate(@Param("maVacXin") Long maVacXin, @Param("soLo") String soLo);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select k from KhoVacXin k
+            where k.vacXin.maVacXin = :maVacXin and k.thoiGianXoa is null
+              and k.soLuongTon >= :soLuong and k.hanSuDung >= :homNay
+            order by k.hanSuDung asc, k.maLoKho asc
+            """)
+    List<KhoVacXin> findUsableLotsForUpdate(@Param("maVacXin") Long maVacXin, @Param("soLuong") int soLuong,
+                                            @Param("homNay") LocalDate homNay, Pageable pageable);
+
+    @Query("""
+            select k from KhoVacXin k join fetch k.vacXin
+            where k.vacXin.maVacXin = :maVacXin and k.thoiGianXoa is null
+              and k.soLuongTon >= :soLuong and k.hanSuDung >= :homNay
+            order by k.hanSuDung asc, k.maLoKho asc
+            """)
+    List<KhoVacXin> findUsableLots(@Param("maVacXin") Long maVacXin, @Param("soLuong") int soLuong,
+                                   @Param("homNay") LocalDate homNay);
+
     @Query("""
             select count(k) > 0 from KhoVacXin k
             where k.vacXin.maVacXin = :maVacXin and k.soLo = :soLo
