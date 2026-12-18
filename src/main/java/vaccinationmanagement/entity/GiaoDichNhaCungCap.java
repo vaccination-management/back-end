@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class GiaoDichNhaCungCap {
+public class GiaoDichNhaCungCap extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,4 +43,11 @@ public class GiaoDichNhaCungCap {
 
     @Column(name = "gia", precision = 18, scale = 2)
     private BigDecimal gia;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }
