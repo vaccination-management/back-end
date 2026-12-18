@@ -20,24 +20,31 @@ import vaccinationmanagement.repository.KhoVacXinRepository;
 import vaccinationmanagement.repository.NhanVienRepository;
 import vaccinationmanagement.repository.PhieuNhapXuatKhoRepository;
 import vaccinationmanagement.repository.VacXinRepository;
+import vaccinationmanagement.security.SecureTokenGenerator;
 import vaccinationmanagement.service.StockReceiptService;
 import vaccinationmanagement.service.support.QuerySupport;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class StockReceiptServiceImpl implements StockReceiptService {
 
     private static final List<String> SORTABLE_FIELDS = List.of("maPhieuKho", "ngayThucHien", "soLuong");
+    private static final Pattern IDEMPOTENCY_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9_-]{8,64}$");
 
     private final PhieuNhapXuatKhoRepository phieuNhapXuatKhoRepository;
     private final KhoVacXinRepository khoVacXinRepository;
     private final VacXinRepository vacXinRepository;
     private final NhanVienRepository nhanVienRepository;
+    private final SecureTokenGenerator tokenGenerator;
 
     @Override
     @Transactional(readOnly = true)
@@ -67,16 +74,24 @@ public class StockReceiptServiceImpl implements StockReceiptService {
 
     @Override
     @Transactional
-    public PhieuNhapXuatKhoResponse importStock(ImportStockRequest request, Long currentAccountId) {
+    public StockReceiptResult importStock(ImportStockRequest request, String idempotencyKey, Long currentAccountId) {
+        String maYeuCau = requireValidIdempotencyKey(idempotencyKey);
+        String soLo = request.soLo().trim();
+        String maBamYeuCau = fingerprintOf(LoaiPhieu.NHAP, request.maVacXin(), soLo, request.ngayNhan(),
+                request.hanSuDung(), request.soLuong(), normalize(request.donGiaNhap()));
+
+        KhoVacXin lot = khoVacXinRepository.findActiveLotForUpdate(request.maVacXin(), soLo).orElse(null);
+        Optional<StockReceiptResult> replay = findReplay(maYeuCau, maBamYeuCau);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+
         VacXin vacXin = vacXinRepository.findActiveVaccineById(request.maVacXin())
                 .orElseThrow(() -> new ResourceNotFoundException("vắc xin", request.maVacXin()));
         LocalDate homNay = LocalDate.now();
         if (!request.hanSuDung().isAfter(homNay)) {
             throw new BadRequestException("Không thể nhập lô vắc xin đã hoặc sắp hết hạn trong hôm nay");
         }
-        String soLo = request.soLo().trim();
-
-        KhoVacXin lot = khoVacXinRepository.findActiveLotForUpdate(vacXin.getMaVacXin(), soLo).orElse(null);
         if (lot == null) {
             lot = khoVacXinRepository.save(KhoVacXin.builder()
                     .vacXin(vacXin)
@@ -92,26 +107,65 @@ public class StockReceiptServiceImpl implements StockReceiptService {
             }
             lot.setSoLuongTon(lot.getSoLuongTon() + request.soLuong());
         }
-        return PhieuNhapXuatKhoResponse.fromEntity(saveReceipt(
-                lot, LoaiPhieu.NHAP, request.soLuong(), request.donGiaNhap(), currentAccountId));
+        PhieuNhapXuatKho phieu = saveReceipt(lot, LoaiPhieu.NHAP, request.soLuong(), request.donGiaNhap(),
+                currentAccountId, maYeuCau, maBamYeuCau);
+        return new StockReceiptResult(PhieuNhapXuatKhoResponse.fromEntity(phieu), false);
     }
 
     @Override
     @Transactional
-    public PhieuNhapXuatKhoResponse exportStock(ExportStockRequest request, Long currentAccountId) {
-        KhoVacXin lot = khoVacXinRepository.findActiveLotByIdForUpdate(request.maLoKho())
-                .orElseThrow(() -> new ResourceNotFoundException("lô vắc xin", request.maLoKho()));
+    public StockReceiptResult exportStock(ExportStockRequest request, String idempotencyKey, Long currentAccountId) {
+        String maYeuCau = requireValidIdempotencyKey(idempotencyKey);
+        String maBamYeuCau = fingerprintOf(LoaiPhieu.XUAT, request.maLoKho(), request.soLuong());
+
+        KhoVacXin lot = khoVacXinRepository.findActiveLotByIdForUpdate(request.maLoKho()).orElse(null);
+        Optional<StockReceiptResult> replay = findReplay(maYeuCau, maBamYeuCau);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        if (lot == null) {
+            throw new ResourceNotFoundException("lô vắc xin", request.maLoKho());
+        }
+
         int tonKho = lot.getSoLuongTon() != null ? lot.getSoLuongTon() : 0;
         if (tonKho < request.soLuong()) {
             throw new ConflictException("Số lượng vắc xin trong lô không đủ (còn " + tonKho + ")");
         }
         lot.setSoLuongTon(tonKho - request.soLuong());
-        return PhieuNhapXuatKhoResponse.fromEntity(saveReceipt(
-                lot, LoaiPhieu.XUAT, request.soLuong(), null, currentAccountId));
+        PhieuNhapXuatKho phieu = saveReceipt(lot, LoaiPhieu.XUAT, request.soLuong(), null,
+                currentAccountId, maYeuCau, maBamYeuCau);
+        return new StockReceiptResult(PhieuNhapXuatKhoResponse.fromEntity(phieu), false);
     }
 
-    private PhieuNhapXuatKho saveReceipt(KhoVacXin lot, LoaiPhieu loaiPhieu, int soLuong,
-                                         BigDecimal donGiaNhap, Long currentAccountId) {
+    private Optional<StockReceiptResult> findReplay(String maYeuCau, String maBamYeuCau) {
+        return phieuNhapXuatKhoRepository.findStockReceiptByRequestKey(maYeuCau).map(phieu -> {
+            if (!maBamYeuCau.equals(phieu.getMaBamYeuCau())) {
+                throw new ConflictException("Idempotency-Key này đã được dùng cho một yêu cầu nhập/xuất khác");
+            }
+            return new StockReceiptResult(PhieuNhapXuatKhoResponse.fromEntity(phieu), true);
+        });
+    }
+
+    private String fingerprintOf(Object... parts) {
+        return tokenGenerator.hash(Arrays.stream(parts)
+                .map(part -> part == null ? "" : part.toString())
+                .collect(Collectors.joining("|")));
+    }
+
+    private static String requireValidIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || !IDEMPOTENCY_KEY_PATTERN.matcher(idempotencyKey).matches()) {
+            throw new BadRequestException(
+                    "Idempotency-Key phải gồm 8 đến 64 ký tự chữ không dấu, số, dấu gạch ngang hoặc gạch dưới");
+        }
+        return idempotencyKey;
+    }
+
+    private static String normalize(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros().toPlainString();
+    }
+
+    private PhieuNhapXuatKho saveReceipt(KhoVacXin lot, LoaiPhieu loaiPhieu, int soLuong, BigDecimal donGiaNhap,
+                                         Long currentAccountId, String maYeuCau, String maBamYeuCau) {
         return phieuNhapXuatKhoRepository.save(PhieuNhapXuatKho.builder()
                 .loKho(lot)
                 .nhanVien(nhanVienRepository.findByTaiKhoan_MaTaiKhoan(currentAccountId).orElse(null))
@@ -119,6 +173,8 @@ public class StockReceiptServiceImpl implements StockReceiptService {
                 .ngayThucHien(LocalDateTime.now())
                 .soLuong(soLuong)
                 .donGiaNhap(donGiaNhap)
+                .maYeuCau(maYeuCau)
+                .maBamYeuCau(maBamYeuCau)
                 .build());
     }
 }

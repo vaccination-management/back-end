@@ -30,6 +30,13 @@ public interface PhieuNhapXuatKhoRepository extends JpaRepository<PhieuNhapXuatK
             """)
     Optional<PhieuNhapXuatKho> findStockReceiptById(@Param("maPhieuKho") Long maPhieuKho);
 
+    @Query("""
+            select p from PhieuNhapXuatKho p
+            join fetch p.loKho l join fetch l.vacXin left join fetch p.nhanVien
+            where p.maYeuCau = :maYeuCau
+            """)
+    Optional<PhieuNhapXuatKho> findStockReceiptByRequestKey(@Param("maYeuCau") String maYeuCau);
+
     @Query(value = """
             select p from PhieuNhapXuatKho p
             join fetch p.loKho l join fetch l.vacXin v left join fetch p.nhanVien

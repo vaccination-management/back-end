@@ -42,4 +42,10 @@ public class PhieuNhapXuatKho {
 
     @Column(name = "don_gia_nhap", precision = 18, scale = 2)
     private BigDecimal donGiaNhap;
+
+    @Column(name = "ma_yeu_cau", unique = true, length = 64)
+    private String maYeuCau;
+
+    @Column(name = "ma_bam_yeu_cau", length = 64)
+    private String maBamYeuCau;
 }
