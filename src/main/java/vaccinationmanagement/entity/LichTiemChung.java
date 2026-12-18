@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LichTiemChung {
+public class LichTiemChung extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,4 +41,11 @@ public class LichTiemChung {
 
     @Column(name = "ghi_chu", length = 500)
     private String ghiChu;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

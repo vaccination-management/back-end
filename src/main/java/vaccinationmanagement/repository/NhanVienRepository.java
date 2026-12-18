@@ -2,7 +2,9 @@ package vaccinationmanagement.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -40,6 +42,10 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Long> {
             where nv.maNhanVien = :maNhanVien and nv.thoiGianXoa is null
             """)
     Optional<NhanVien> findActiveEmployeeById(@Param("maNhanVien") Long maNhanVien);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select nv from NhanVien nv where nv.maNhanVien = :maNhanVien and nv.thoiGianXoa is null")
+    Optional<NhanVien> findActiveEmployeeByIdForUpdate(@Param("maNhanVien") Long maNhanVien);
 
     @Query(value = "select nv from NhanVien nv join fetch nv.taiKhoan t join fetch t.vaiTro v " + SEARCH_FILTER,
             countQuery = "select count(nv) from NhanVien nv join nv.taiKhoan t join t.vaiTro v " + SEARCH_FILTER)

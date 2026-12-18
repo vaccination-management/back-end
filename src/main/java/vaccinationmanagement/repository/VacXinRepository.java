@@ -2,7 +2,9 @@ package vaccinationmanagement.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -33,6 +35,10 @@ public interface VacXinRepository extends JpaRepository<VacXin, Long> {
 
     @Query("select v from VacXin v where v.maVacXin = :maVacXin and v.thoiGianXoa is null")
     Optional<VacXin> findActiveVaccineById(@Param("maVacXin") Long maVacXin);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from VacXin v where v.maVacXin = :maVacXin and v.thoiGianXoa is null")
+    Optional<VacXin> findActiveVaccineByIdForUpdate(@Param("maVacXin") Long maVacXin);
 
     @Query("select count(v) > 0 from VacXin v where v.soGiayPhep = :soGiayPhep and v.thoiGianXoa is null")
     boolean existsActiveVaccineWithLicense(@Param("soGiayPhep") String soGiayPhep);
