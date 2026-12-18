@@ -9,11 +9,14 @@ import vaccinationmanagement.dto.response.PhieuNhapXuatKhoResponse;
 
 public interface StockReceiptService {
 
+    record StockReceiptResult(PhieuNhapXuatKhoResponse phieu, boolean replayed) {
+    }
+
     PageResponse<PhieuNhapXuatKhoResponse> searchStockReceipts(PhieuNhapXuatKhoSearchRequest filter, Pageable pageable);
 
     PhieuNhapXuatKhoResponse getStockReceiptById(Long maPhieuKho);
 
-    PhieuNhapXuatKhoResponse importStock(ImportStockRequest request, Long currentAccountId);
+    StockReceiptResult importStock(ImportStockRequest request, String idempotencyKey, Long currentAccountId);
 
-    PhieuNhapXuatKhoResponse exportStock(ExportStockRequest request, Long currentAccountId);
+    StockReceiptResult exportStock(ExportStockRequest request, String idempotencyKey, Long currentAccountId);
 }
