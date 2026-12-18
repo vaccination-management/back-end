@@ -63,6 +63,9 @@ app:
     refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:7d}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  registration:
+    no-show-grace-period: ${REGISTRATION_NO_SHOW_GRACE_PERIOD:24h}
+    no-show-cron: ${REGISTRATION_NO_SHOW_CRON:0 0 * * * *}
 
 springdoc:
   api-docs:

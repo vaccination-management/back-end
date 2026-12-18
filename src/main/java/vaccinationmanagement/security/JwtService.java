@@ -47,4 +47,9 @@ public class JwtService {
         Number accountId = jwt.getClaim(CLAIM_ACCOUNT_ID);
         return accountId.longValue();
     }
+
+    public static boolean hasRole(Jwt jwt, String role) {
+        List<String> roles = jwt.getClaimAsStringList(CLAIM_ROLES);
+        return roles != null && roles.contains(role);
+    }
 }

@@ -31,6 +31,10 @@ public class LichSuTiemKeDon {
     @JoinColumn(name = "ma_vac_xin")
     private VacXin vacXin;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_lo_kho")
+    private KhoVacXin loKho;
+
     @Column(name = "loai_ban_ghi", length = 50)
     private String loaiBanGhi;
 

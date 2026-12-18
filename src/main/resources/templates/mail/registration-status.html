@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{mail/layout :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td align="center" style="padding-bottom:18px;">
+                <div style="width:76px; height:76px; border-radius:38px; background-color:#ccfbf1; text-align:center; line-height:76px; font-size:36px;">&#128197;</div>
+            </td>
+        </tr>
+        <tr>
+            <td align="center" style="font-size:23px; font-weight:700; color:#0f766e; padding-bottom:6px;" th:text="${tieuDe}">Đăng ký tiêm đã được ghi nhận</td>
+        </tr>
+        <tr>
+            <td align="center" style="font-size:14px; color:#6b7280; padding-bottom:28px;">
+                Mã đăng ký: <strong th:text="|#${maDangKy}|">#12</strong>
+            </td>
+        </tr>
+    </table>
+
+    <p style="margin:0 0 14px; font-size:15px; line-height:24px;">
+        Xin chào <strong th:text="${hoTen}">Nguyễn Văn An</strong>,
+    </p>
+    <p style="margin:0 0 22px; font-size:15px; line-height:24px;" th:text="${loiNhan}">
+        Trung tâm đã nhận được đăng ký tiêm của bạn và sẽ xác nhận trong thời gian sớm nhất.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="background-color:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; margin-bottom:24px;">
+        <tr>
+            <td style="padding:14px 18px 4px; font-size:15px; line-height:24px; color:#134e4a;">
+                Vắc xin: <strong th:text="${tenVacXin}">Vaxigrip Tetra</strong>
+            </td>
+        </tr>
+        <tr th:if="${thoiGianTiem != null}">
+            <td style="padding:4px 18px; font-size:15px; line-height:24px; color:#134e4a;">
+                Thời gian: <strong th:text="${thoiGianTiem}">08:00 ngày 20/12/2026</strong>
+            </td>
+        </tr>
+        <tr th:if="${diaDiem != null}">
+            <td style="padding:4px 18px; font-size:15px; line-height:24px; color:#134e4a;">
+                Địa điểm: <strong th:text="${diaDiem}">Trung tâm tiêm chủng Q.10</strong>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding:4px 18px 14px; font-size:15px; line-height:24px; color:#134e4a;">
+                Trạng thái: <strong th:text="${trangThai}">Chờ xác nhận</strong>
+            </td>
+        </tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="background-color:#f9fafb; border:1px solid #e5e7eb; border-radius:8px;">
+        <tr>
+            <td style="padding:14px 18px; font-size:13px; line-height:21px; color:#4b5563;">
+                Cần đổi lịch hoặc hủy đăng ký? Hãy đăng nhập vào hệ thống hoặc liên hệ hotline của trung tâm.
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>
