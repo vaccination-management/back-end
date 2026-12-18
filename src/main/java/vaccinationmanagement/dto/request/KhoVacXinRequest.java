@@ -5,20 +5,14 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
 public record KhoVacXinRequest(
-        @NotNull(message = "Mã vắc xin không được để trống")
-        Long maVacXin,
-
         @NotBlank(message = "Số lô không được để trống")
         @Size(max = 50, message = "Số lô tối đa 50 ký tự")
         String soLo,
 
+        @PastOrPresent(message = "Ngày nhận không được ở tương lai")
         LocalDate ngayNhan,
 
-        LocalDate hanSuDung,
-
-        @PositiveOrZero(message = "Số lượng tồn không được âm")
-        Integer soLuongTon,
-
-        @Size(max = 50) String tinhTrang
+        @NotNull(message = "Hạn sử dụng không được để trống")
+        LocalDate hanSuDung
 ) {
 }

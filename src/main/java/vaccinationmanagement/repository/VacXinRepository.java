@@ -26,7 +26,7 @@ public interface VacXinRepository extends JpaRepository<VacXin, Long> {
               and (:doTuoi is null or lower(v.doTuoiTiemChung) like :doTuoi)
               and (:conHang is null
                    or :conHang = (case when exists (select 1 from KhoVacXin k
-                                                    where k.vacXin = v and k.soLuongTon > 0
+                                                    where k.vacXin = v and k.soLuongTon > 0 and k.thoiGianXoa is null
                                                       and (k.hanSuDung is null or k.hanSuDung >= :homNay))
                                        then true else false end))
             """;
