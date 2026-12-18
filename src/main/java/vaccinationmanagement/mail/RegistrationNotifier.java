@@ -39,6 +39,7 @@ public class RegistrationNotifier {
                 loiNhan,
                 STATUS_LABELS.get(dangKy.getTrangThai()),
                 dangKy.getVacXin().getTenVacXin(),
+                dangKy.getSoLuong(),
                 lich != null ? lich.getThoiGianTiem() : null,
                 lich != null ? lich.getDiaDiem() : null));
     }

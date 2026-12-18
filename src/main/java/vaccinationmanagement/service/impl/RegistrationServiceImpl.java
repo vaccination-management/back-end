@@ -46,6 +46,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 @Service
 @RequiredArgsConstructor
@@ -53,7 +54,7 @@ public class RegistrationServiceImpl implements RegistrationService {
 
     private static final List<String> SORTABLE_FIELDS = List.of("maDangKy", "ngayDangKy");
     private static final Set<TrangThaiDangKy> ACTIVE_STATUSES = TrangThaiDangKy.activeStatuses();
-    private static final int SO_LIEU_MOI_DANG_KY = 1;
+    private static final int SO_MUI_MAC_DINH = 1;
     private static final String LOAI_BAN_GHI_TIEM = "TIEM";
 
     private final DangKyTiemRepository dangKyTiemRepository;
@@ -76,10 +77,11 @@ public class RegistrationServiceImpl implements RegistrationService {
         NguoiDung nguoiDung = resolveCustomer(request, currentAccountId, laKhachHang);
         VacXin vacXin = vacXinRepository.findActiveVaccineById(request.maVacXin())
                 .orElseThrow(() -> new ResourceNotFoundException("vắc xin", request.maVacXin()));
+        int soLuong = request.soLuong() != null ? request.soLuong() : SO_MUI_MAC_DINH;
 
         LichTiemChung lich = null;
         if (request.maLichTiem() != null) {
-            lich = reserveScheduleSlots(request.maLichTiem(), vacXin, nguoiDung, SO_LIEU_MOI_DANG_KY);
+            lich = reserveScheduleSlots(request.maLichTiem(), vacXin, nguoiDung, soLuong);
         } else if (dangKyTiemRepository.existsRegistrationForVaccineWithoutSchedule(
                 nguoiDung.getMaNguoiDung(), vacXin.getMaVacXin(), ACTIVE_STATUSES)) {
             throw new ConflictException("Khách hàng đã có đăng ký đang chờ tiêm vắc xin này");
@@ -90,7 +92,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .vacXin(vacXin)
                 .lichTiem(lich)
                 .ngayDangKy(LocalDateTime.now())
-                .soLuong(SO_LIEU_MOI_DANG_KY)
+                .soLuong(soLuong)
                 .trangThai(TrangThaiDangKy.CHO_XAC_NHAN)
                 .build());
         registrationNotifier.notifyRegistrationCustomer(dangKy, "Đăng ký tiêm đã được ghi nhận",
@@ -213,18 +215,21 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .ngayLap(LocalDate.now())
                         .build()));
         String lieuLuong = QuerySupport.blankToNull(request.lieuLuong());
-        lichSuTiemKeDonRepository.save(LichSuTiemKeDon.builder()
-                .hoSo(hoSo)
-                .nhanVien(nhanVien)
-                .vacXin(dangKy.getVacXin())
-                .loKho(lot)
-                .loaiBanGhi(LOAI_BAN_GHI_TIEM)
-                .thoiGianTiem(LocalDateTime.now())
-                .diaDiem(dangKy.getLichTiem() != null ? dangKy.getLichTiem().getDiaDiem() : null)
-                .lieuLuong(lieuLuong != null ? lieuLuong : dangKy.getVacXin().getHamLuong())
-                .phanUngSauTiem(QuerySupport.blankToNull(request.phanUngSauTiem()))
-                .thoiGianTiemTiepTheo(request.thoiGianTiemTiepTheo())
-                .build());
+        LocalDateTime thoiGianTiem = LocalDateTime.now();
+        lichSuTiemKeDonRepository.saveAll(IntStream.range(0, dangKy.getSoLuong())
+                .mapToObj(mui -> LichSuTiemKeDon.builder()
+                        .hoSo(hoSo)
+                        .nhanVien(nhanVien)
+                        .vacXin(dangKy.getVacXin())
+                        .loKho(lot)
+                        .loaiBanGhi(LOAI_BAN_GHI_TIEM)
+                        .thoiGianTiem(thoiGianTiem)
+                        .diaDiem(dangKy.getLichTiem() != null ? dangKy.getLichTiem().getDiaDiem() : null)
+                        .lieuLuong(lieuLuong != null ? lieuLuong : dangKy.getVacXin().getHamLuong())
+                        .phanUngSauTiem(QuerySupport.blankToNull(request.phanUngSauTiem()))
+                        .thoiGianTiemTiepTheo(request.thoiGianTiemTiepTheo())
+                        .build())
+                .toList());
 
         dangKy.setTrangThai(TrangThaiDangKy.DA_TIEM);
         return DangKyTiemResponse.fromEntity(dangKy);

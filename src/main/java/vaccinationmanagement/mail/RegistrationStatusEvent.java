@@ -10,6 +10,7 @@ public record RegistrationStatusEvent(
         String loiNhan,
         String trangThai,
         String tenVacXin,
+        Integer soLuong,
         LocalDateTime thoiGianTiem,
         String diaDiem
 ) {

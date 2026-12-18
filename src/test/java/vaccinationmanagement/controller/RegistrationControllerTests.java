@@ -136,19 +136,19 @@ class RegistrationControllerTests {
         mockMvc.perform(post("/api/v1/registrations")
                         .header("Authorization", customerToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleA.getMaLichTiem())))
+                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleA.getMaLichTiem(), 2)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.trangThai").value("CHO_XAC_NHAN"))
                 .andExpect(jsonPath("$.maNguoiDung").value(customer.getMaNguoiDung()))
-                .andExpect(jsonPath("$.soLuong").value(1))
-                .andExpect(jsonPath("$.thanhTien").value(300000.0))
+                .andExpect(jsonPath("$.soLuong").value(2))
+                .andExpect(jsonPath("$.thanhTien").value(600000.0))
                 .andExpect(jsonPath("$.diaDiem").value("JUnitDK Trạm A"));
 
         mockMvc.perform(get("/api/v1/registrations/me").header("Authorization", customerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1));
         mockMvc.perform(get("/api/v1/vaccination-schedules/{id}", scheduleA.getMaLichTiem()))
-                .andExpect(jsonPath("$.soChoConLai").value(9));
+                .andExpect(jsonPath("$.soChoConLai").value(8));
     }
 
     @Test
@@ -179,6 +179,58 @@ class RegistrationControllerTests {
                         .content(registrationJson(null, vaccine.getMaVacXin(), scheduleA.getMaLichTiem())))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Khách hàng đã đăng ký lịch tiêm này"));
+
+        mockMvc.perform(post("/api/v1/registrations")
+                        .header("Authorization", customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleB.getMaLichTiem(), 6)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.soLuong").exists());
+        mockMvc.perform(post("/api/v1/registrations")
+                        .header("Authorization", otherCustomerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleB.getMaLichTiem(), 5)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/registrations")
+                        .header("Authorization", customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleB.getMaLichTiem(), 5)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/registrations")
+                        .header("Authorization", otherCustomerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson(null, vaccine.getMaVacXin(), null, 1)))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/vaccination-schedules/{id}", scheduleB.getMaLichTiem()))
+                .andExpect(jsonPath("$.soChoConLai").value(0));
+    }
+
+    @Test
+    void completeConsumesEveryShotOfTheRegistration() throws Exception {
+        String body = mockMvc.perform(post("/api/v1/registrations")
+                        .header("Authorization", customerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registrationJson(null, vaccine.getMaVacXin(), scheduleA.getMaLichTiem(), 2)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        Long id = ((Number) JsonPath.read(body, "$.maDangKy")).longValue();
+
+        mockMvc.perform(patch("/api/v1/registrations/{id}/complete", id)
+                        .header("Authorization", doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"maLoKho\": %d}".formatted(soonLot.getMaLoKho())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trangThai").value("DA_TIEM"));
+
+        khoVacXinRepository.flush();
+        assertThat(soLuongTon(soonLot)).isEqualTo(3);
+        assertThat(jdbcTemplate.queryForObject(
+                "select so_luong from phieu_nhap_xuat_kho where ma_yeu_cau = ?", Integer.class, "DANG-KY-" + id))
+                .isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from lich_su_tiem_ke_don l join ho_so_benh_an h on h.ma_ho_so = l.ma_ho_so "
+                        + "where h.ma_nguoi_dung = ? and l.ma_lo_kho = ?",
+                Integer.class, customer.getMaNguoiDung(), soonLot.getMaLoKho())).isEqualTo(2);
     }
 
     @Test
@@ -528,9 +580,13 @@ class RegistrationControllerTests {
     }
 
     private static String registrationJson(Long maNguoiDung, Long maVacXin, Long maLichTiem) {
+        return registrationJson(maNguoiDung, maVacXin, maLichTiem, null);
+    }
+
+    private static String registrationJson(Long maNguoiDung, Long maVacXin, Long maLichTiem, Integer soLuong) {
         return """
-                {"maNguoiDung": %s, "maVacXin": %d, "maLichTiem": %s}
-                """.formatted(maNguoiDung, maVacXin, maLichTiem);
+                {"maNguoiDung": %s, "maVacXin": %d, "maLichTiem": %s, "soLuong": %s}
+                """.formatted(maNguoiDung, maVacXin, maLichTiem, soLuong);
     }
 
     private static String rescheduleJson(Long maLichTiem) {

@@ -29,6 +29,7 @@ public class RegistrationMailListener {
         variables.put("loiNhan", event.loiNhan());
         variables.put("trangThai", event.trangThai());
         variables.put("tenVacXin", event.tenVacXin());
+        variables.put("soLuong", event.soLuong());
         variables.put("thoiGianTiem", event.thoiGianTiem() != null ? event.thoiGianTiem().format(TIME_FORMAT) : null);
         variables.put("diaDiem", event.diaDiem());
         try {
