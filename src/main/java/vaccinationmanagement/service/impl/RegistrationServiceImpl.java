@@ -22,6 +22,7 @@ import vaccinationmanagement.entity.NhanVien;
 import vaccinationmanagement.entity.PhieuNhapXuatKho;
 import vaccinationmanagement.entity.TaiKhoan;
 import vaccinationmanagement.entity.VacXin;
+import vaccinationmanagement.entity.enumeration.LoaiBanGhi;
 import vaccinationmanagement.entity.enumeration.LoaiPhieu;
 import vaccinationmanagement.entity.enumeration.TrangThaiDangKy;
 import vaccinationmanagement.exception.BadRequestException;
@@ -55,7 +56,6 @@ public class RegistrationServiceImpl implements RegistrationService {
     private static final List<String> SORTABLE_FIELDS = List.of("maDangKy", "ngayDangKy");
     private static final Set<TrangThaiDangKy> ACTIVE_STATUSES = TrangThaiDangKy.activeStatuses();
     private static final int SO_MUI_MAC_DINH = 1;
-    private static final String LOAI_BAN_GHI_TIEM = "TIEM";
 
     private final DangKyTiemRepository dangKyTiemRepository;
     private final NguoiDungRepository nguoiDungRepository;
@@ -207,6 +207,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                 .maBamYeuCau(tokenGenerator.hash("DANG_KY|" + maDangKy))
                 .build());
 
+        nguoiDungRepository.findCustomerByIdForUpdate(dangKy.getNguoiDung().getMaNguoiDung());
         HoSoBenhAn hoSo = hoSoBenhAnRepository
                 .findFirstByNguoiDung_MaNguoiDungOrderByMaHoSoDesc(dangKy.getNguoiDung().getMaNguoiDung())
                 .orElseGet(() -> hoSoBenhAnRepository.save(HoSoBenhAn.builder()
@@ -222,7 +223,7 @@ public class RegistrationServiceImpl implements RegistrationService {
                         .nhanVien(nhanVien)
                         .vacXin(dangKy.getVacXin())
                         .loKho(lot)
-                        .loaiBanGhi(LOAI_BAN_GHI_TIEM)
+                        .loaiBanGhi(LoaiBanGhi.TIEM)
                         .thoiGianTiem(thoiGianTiem)
                         .diaDiem(dangKy.getLichTiem() != null ? dangKy.getLichTiem().getDiaDiem() : null)
                         .lieuLuong(lieuLuong != null ? lieuLuong : dangKy.getVacXin().getHamLuong())

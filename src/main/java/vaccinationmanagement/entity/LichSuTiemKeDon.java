@@ -2,6 +2,7 @@ package vaccinationmanagement.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import vaccinationmanagement.entity.enumeration.LoaiBanGhi;
 
 import java.time.LocalDateTime;
 
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LichSuTiemKeDon {
+public class LichSuTiemKeDon extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,8 +36,9 @@ public class LichSuTiemKeDon {
     @JoinColumn(name = "ma_lo_kho")
     private KhoVacXin loKho;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "loai_ban_ghi", length = 50)
-    private String loaiBanGhi;
+    private LoaiBanGhi loaiBanGhi;
 
     @Column(name = "thoi_gian_tiem")
     private LocalDateTime thoiGianTiem;
@@ -52,4 +54,11 @@ public class LichSuTiemKeDon {
 
     @Column(name = "thoi_gian_tiem_tiep_theo")
     private LocalDateTime thoiGianTiemTiepTheo;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

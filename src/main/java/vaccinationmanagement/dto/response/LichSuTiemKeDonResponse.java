@@ -4,6 +4,7 @@ import vaccinationmanagement.entity.KhoVacXin;
 import vaccinationmanagement.entity.LichSuTiemKeDon;
 import vaccinationmanagement.entity.NhanVien;
 import vaccinationmanagement.entity.VacXin;
+import vaccinationmanagement.entity.enumeration.LoaiBanGhi;
 
 import java.time.LocalDateTime;
 
@@ -16,7 +17,7 @@ public record LichSuTiemKeDonResponse(
         String tenVacXin,
         Long maLoKho,
         String soLo,
-        String loaiBanGhi,
+        LoaiBanGhi loaiBanGhi,
         LocalDateTime thoiGianTiem,
         String diaDiem,
         String lieuLuong,
