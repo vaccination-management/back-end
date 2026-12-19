@@ -2,7 +2,9 @@ package vaccinationmanagement.repository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -33,6 +35,10 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
             where n.maNguoiDung = :maNguoiDung and n.thoiGianXoa is null
             """)
     Optional<NguoiDung> findActiveCustomerById(@Param("maNguoiDung") Long maNguoiDung);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select n from NguoiDung n where n.maNguoiDung = :maNguoiDung")
+    Optional<NguoiDung> findCustomerByIdForUpdate(@Param("maNguoiDung") Long maNguoiDung);
 
     @Query("""
             select n from NguoiDung n join fetch n.taiKhoan t

@@ -1,18 +1,17 @@
 package vaccinationmanagement.dto.request;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
 public record HoSoBenhAnRequest(
-        @NotNull(message = "Mã người dùng không được để trống")
-        Long maNguoiDung,
-
-        Long maNhanVien,
-
+        @NotNull(message = "Ngày lập không được để trống")
         @PastOrPresent(message = "Ngày lập không được ở tương lai")
         LocalDate ngayLap,
 
-        @Size(max = 1000) String ghiChu
+        @Size(max = 1000, message = "Ghi chú tối đa 1000 ký tự")
+        String ghiChu
 ) {
 }

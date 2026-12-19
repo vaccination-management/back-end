@@ -1,9 +1,46 @@
 package vaccinationmanagement.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vaccinationmanagement.entity.LichSuTiemKeDon;
+import vaccinationmanagement.entity.enumeration.LoaiBanGhi;
+
+import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface LichSuTiemKeDonRepository extends JpaRepository<LichSuTiemKeDon, Long> {
+
+    String SEARCH_FILTER = """
+            where l.hoSo.maHoSo = :maHoSo and l.thoiGianXoa is null
+              and (:loaiBanGhi is null or l.loaiBanGhi = :loaiBanGhi)
+              and (:maVacXin is null or v.maVacXin = :maVacXin)
+            """;
+
+    @Query("""
+            select l from LichSuTiemKeDon l
+            join fetch l.hoSo left join fetch l.vacXin left join fetch l.loKho left join fetch l.nhanVien
+            where l.maChiTiet = :maChiTiet and l.thoiGianXoa is null
+            """)
+    Optional<LichSuTiemKeDon> findActiveVaccinationHistoryById(@Param("maChiTiet") Long maChiTiet);
+
+    @Query(value = """
+            select l from LichSuTiemKeDon l
+            left join fetch l.vacXin v left join fetch l.loKho left join fetch l.nhanVien
+            """ + SEARCH_FILTER,
+            countQuery = "select count(l) from LichSuTiemKeDon l left join l.vacXin v " + SEARCH_FILTER)
+    Page<LichSuTiemKeDon> searchVaccinationHistories(@Param("maHoSo") Long maHoSo,
+                                                     @Param("loaiBanGhi") LoaiBanGhi loaiBanGhi,
+                                                     @Param("maVacXin") Long maVacXin,
+                                                     Pageable pageable);
+
+    @Query("""
+            select l from LichSuTiemKeDon l join fetch l.vacXin
+            where l.hoSo.maHoSo = :maHoSo and l.thoiGianXoa is null
+            """)
+    List<LichSuTiemKeDon> findActiveVaccinationHistoriesByMedicalRecord(@Param("maHoSo") Long maHoSo);
 }
