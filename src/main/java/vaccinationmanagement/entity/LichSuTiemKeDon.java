@@ -55,6 +55,9 @@ public class LichSuTiemKeDon extends AuditableEntity {
     @Column(name = "thoi_gian_tiem_tiep_theo")
     private LocalDateTime thoiGianTiemTiepTheo;
 
+    @Column(name = "thoi_gian_nhac_tu_dong")
+    private LocalDateTime thoiGianNhacTuDong;
+
     @Column(name = "thoi_gian_xoa")
     private LocalDateTime thoiGianXoa;
 

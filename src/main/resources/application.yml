@@ -66,6 +66,10 @@ app:
   registration:
     no-show-grace-period: ${REGISTRATION_NO_SHOW_GRACE_PERIOD:24h}
     no-show-cron: ${REGISTRATION_NO_SHOW_CRON:0 0 * * * *}
+  reminder:
+    send-cron: ${REMINDER_SEND_CRON:0 */15 * * * *}
+    auto-cron: ${REMINDER_AUTO_CRON:0 0 7 * * *}
+    auto-remind-before: ${REMINDER_AUTO_REMIND_BEFORE:3d}
 
 springdoc:
   api-docs:

@@ -2,6 +2,7 @@ package vaccinationmanagement.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import vaccinationmanagement.entity.enumeration.TrangThaiGui;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class NhacLichTiem {
+public class NhacLichTiem extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,4 +39,24 @@ public class NhacLichTiem {
     @Enumerated(EnumType.STRING)
     @Column(name = "trang_thai_gui", length = 20)
     private TrangThaiGui trangThaiGui;
+
+    @ColumnDefault("0")
+    @Column(name = "tu_dong", nullable = false)
+    private boolean tuDong;
+
+    @Column(name = "ghi_chu", length = 1000)
+    private String ghiChu;
+
+    @Column(name = "thoi_gian_da_gui")
+    private LocalDateTime thoiGianDaGui;
+
+    @Column(name = "loi_gui", length = 500)
+    private String loiGui;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }

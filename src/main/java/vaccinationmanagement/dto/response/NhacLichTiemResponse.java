@@ -14,7 +14,11 @@ public record NhacLichTiemResponse(
         String tenNhanVien,
         String email,
         LocalDateTime thoiGianGui,
-        TrangThaiGui trangThaiGui
+        TrangThaiGui trangThaiGui,
+        boolean tuDong,
+        String ghiChu,
+        LocalDateTime thoiGianDaGui,
+        String loiGui
 ) {
 
     public static NhacLichTiemResponse fromEntity(NhacLichTiem e) {
@@ -27,6 +31,10 @@ public record NhacLichTiemResponse(
                 nv != null ? nv.getHoTen() : null,
                 e.getEmail(),
                 e.getThoiGianGui(),
-                e.getTrangThaiGui());
+                e.getTrangThaiGui(),
+                e.isTuDong(),
+                e.getGhiChu(),
+                e.getThoiGianDaGui(),
+                e.getLoiGui());
     }
 }

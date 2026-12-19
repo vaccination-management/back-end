@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{mail/layout :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td align="center" style="padding-bottom:18px;">
+                <div style="width:76px; height:76px; border-radius:38px; background-color:#ccfbf1; text-align:center; line-height:76px; font-size:36px;">&#9200;</div>
+            </td>
+        </tr>
+        <tr>
+            <td align="center" style="font-size:23px; font-weight:700; color:#0f766e; padding-bottom:28px;">Nhắc lịch tiêm chủng</td>
+        </tr>
+    </table>
+
+    <p style="margin:0 0 14px; font-size:15px; line-height:24px;">
+        Xin chào <strong th:text="${hoTen}">Nguyễn Văn An</strong>,
+    </p>
+    <p style="margin:0 0 22px; font-size:15px; line-height:24px;" th:if="${!muiDuKien.isEmpty()}">
+        Trung tâm xin nhắc bạn các mũi tiêm sắp tới theo hồ sơ tiêm chủng. Bạn có thể đăng ký đợt tiêm phù hợp trên hệ thống.
+    </p>
+    <p style="margin:0 0 22px; font-size:15px; line-height:24px;" th:if="${muiDuKien.isEmpty()}">
+        Hiện bạn chưa có mũi tiêm nào được hẹn. Dưới đây là thông tin tiêm chủng gần đây của bạn tại trung tâm.
+    </p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" th:if="${ghiChu != null}"
+           style="background-color:#fffbeb; border:1px solid #fde68a; border-radius:8px; margin-bottom:24px;">
+        <tr>
+            <td style="padding:14px 18px; font-size:14px; line-height:22px; color:#78350f;">
+                <strong>Lời nhắn từ trung tâm:</strong> <span th:text="${ghiChu}">Bé cần tiêm mũi nhắc lại.</span>
+            </td>
+        </tr>
+    </table>
+
+    <div th:if="${!muiDuKien.isEmpty()}">
+        <div style="font-size:16px; font-weight:700; color:#134e4a; margin-bottom:10px;">Mũi tiêm sắp tới</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="border:1px solid #99f6e4; border-radius:8px; margin-bottom:24px; font-size:14px; line-height:21px;">
+            <tr style="background-color:#f0fdfa; color:#134e4a;">
+                <td style="padding:10px 14px; font-weight:600;">Vắc xin</td>
+                <td style="padding:10px 14px; font-weight:600;">Ngày dự kiến</td>
+                <td align="right" style="padding:10px 14px; font-weight:600;">Giá dự kiến</td>
+            </tr>
+            <tr th:each="mui : ${muiDuKien}" style="border-top:1px solid #ccfbf1;">
+                <td style="padding:10px 14px; border-top:1px solid #ccfbf1;">
+                    <strong th:text="${mui.tenVacXin}">Vaxigrip Tetra</strong>
+                    <div style="font-size:12px; color:#6b7280;" th:if="${mui.phongTriBenh != null}" th:text="${mui.phongTriBenh}">Cúm mùa</div>
+                </td>
+                <td style="padding:10px 14px; border-top:1px solid #ccfbf1;">
+                    <span th:text="${mui.ngayDuKien}">05/01/2027</span>
+                    <div style="font-size:12px; color:#b91c1c; font-weight:600;" th:if="${mui.quaHan}">Đã quá hẹn</div>
+                </td>
+                <td align="right" style="padding:10px 14px; border-top:1px solid #ccfbf1;" th:text="${mui.gia != null ? mui.gia : 'Liên hệ'}">356.000 đ</td>
+            </tr>
+            <tr th:if="${tongChiPhi != null}" style="background-color:#f0fdfa;">
+                <td colspan="2" style="padding:10px 14px; font-weight:700; color:#134e4a; border-top:1px solid #99f6e4;">Tổng chi phí dự kiến</td>
+                <td align="right" style="padding:10px 14px; font-weight:700; color:#0f766e; border-top:1px solid #99f6e4;" th:text="${tongChiPhi}">356.000 đ</td>
+            </tr>
+        </table>
+    </div>
+
+    <div th:if="${!lichSuTiem.isEmpty()}">
+        <div style="font-size:16px; font-weight:700; color:#134e4a; margin-bottom:10px;">Lịch sử tiêm gần đây</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="border:1px solid #e5e7eb; border-radius:8px; margin-bottom:24px; font-size:14px; line-height:21px;">
+            <tr style="background-color:#f9fafb; color:#374151;">
+                <td style="padding:10px 14px; font-weight:600;">Ngày tiêm</td>
+                <td style="padding:10px 14px; font-weight:600;">Vắc xin</td>
+                <td style="padding:10px 14px; font-weight:600;">Liều</td>
+            </tr>
+            <tr th:each="mui : ${lichSuTiem}">
+                <td style="padding:10px 14px; border-top:1px solid #e5e7eb;" th:text="${mui.ngayTiem}">10/06/2026</td>
+                <td style="padding:10px 14px; border-top:1px solid #e5e7eb;">
+                    <span th:text="${mui.tenVacXin}">Engerix-B</span>
+                    <div style="font-size:12px; color:#6b7280;" th:if="${mui.diaDiem != null}" th:text="${mui.diaDiem}">Trung tâm Q.10</div>
+                </td>
+                <td style="padding:10px 14px; border-top:1px solid #e5e7eb;" th:text="${mui.lieuLuong}">1 ml</td>
+            </tr>
+        </table>
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+           style="background-color:#f9fafb; border:1px solid #e5e7eb; border-radius:8px;">
+        <tr>
+            <td style="padding:14px 18px; font-size:13px; line-height:21px; color:#4b5563;">
+                Giá dự kiến theo bảng giá hiện tại và có thể thay đổi. Cần tư vấn thêm? Hãy liên hệ hotline của trung tâm.
+            </td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+app:
+  reminder:
+    send-cron: "-"
+    auto-cron: "-"
