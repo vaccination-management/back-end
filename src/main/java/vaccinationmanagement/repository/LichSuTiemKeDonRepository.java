@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import vaccinationmanagement.entity.LichSuTiemKeDon;
 import vaccinationmanagement.entity.enumeration.LoaiBanGhi;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,4 +44,12 @@ public interface LichSuTiemKeDonRepository extends JpaRepository<LichSuTiemKeDon
             where l.hoSo.maHoSo = :maHoSo and l.thoiGianXoa is null
             """)
     List<LichSuTiemKeDon> findActiveVaccinationHistoriesByMedicalRecord(@Param("maHoSo") Long maHoSo);
+
+    @Query("""
+            select distinct h.maHoSo from LichSuTiemKeDon l join l.hoSo h join h.nguoiDung n
+            where l.thoiGianXoa is null and n.thoiGianXoa is null and l.thoiGianNhacTuDong is null
+              and l.thoiGianTiemTiepTheo >= :tuThoiDiem and l.thoiGianTiemTiepTheo <= :denThoiDiem
+            """)
+    List<Long> findMedicalRecordIdsWithUnremindedDosePlans(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                                           @Param("denThoiDiem") LocalDateTime denThoiDiem);
 }

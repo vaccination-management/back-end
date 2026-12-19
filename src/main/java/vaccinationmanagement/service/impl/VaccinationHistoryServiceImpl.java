@@ -24,23 +24,19 @@ import vaccinationmanagement.repository.NguoiDungRepository;
 import vaccinationmanagement.repository.NhanVienRepository;
 import vaccinationmanagement.repository.VacXinRepository;
 import vaccinationmanagement.service.VaccinationHistoryService;
+import vaccinationmanagement.service.support.NextDosePlanner;
 import vaccinationmanagement.service.support.QuerySupport;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class VaccinationHistoryServiceImpl implements VaccinationHistoryService {
 
     private static final List<String> SORTABLE_FIELDS = List.of("maChiTiet", "thoiGianTiem", "thoiGianTiemTiepTheo");
-    private static final Comparator<LichSuTiemKeDon> RECORDED_ORDER = Comparator
-            .comparing(LichSuTiemKeDon::getThoiGianTiem, Comparator.nullsFirst(Comparator.naturalOrder()))
-            .thenComparing(LichSuTiemKeDon::getMaChiTiet);
 
     private final LichSuTiemKeDonRepository lichSuTiemKeDonRepository;
     private final HoSoBenhAnRepository hoSoBenhAnRepository;
@@ -114,6 +110,10 @@ public class VaccinationHistoryServiceImpl implements VaccinationHistoryService 
                     + ", không thể đổi sang vắc xin khác");
         }
         validateNextDoseTime(lichSu.getLoaiBanGhi(), request.thoiGianTiem(), request.thoiGianTiemTiepTheo());
+        if (!Objects.equals(lichSu.getThoiGianTiemTiepTheo(), request.thoiGianTiemTiepTheo())
+                || lichSu.getVacXin() != vacXin) {
+            lichSu.setThoiGianNhacTuDong(null);
+        }
         applyHistoryFields(lichSu, request, vacXin);
         return LichSuTiemKeDonResponse.fromEntity(lichSu);
     }
@@ -140,23 +140,11 @@ public class VaccinationHistoryServiceImpl implements VaccinationHistoryService 
             return List.of();
         }
         LocalDateTime now = LocalDateTime.now();
-        Map<Long, List<LichSuTiemKeDon>> theoVacXin = lichSuTiemKeDonRepository
-                .findActiveVaccinationHistoriesByMedicalRecord(hoSo.get().getMaHoSo()).stream()
-                .collect(Collectors.groupingBy(lichSu -> lichSu.getVacXin().getMaVacXin()));
-        return theoVacXin.values().stream()
-                .map(VaccinationHistoryServiceImpl::findPendingDosePlan)
-                .flatMap(Optional::stream)
-                .sorted(Comparator.comparing(LichSuTiemKeDon::getThoiGianTiemTiepTheo))
+        return NextDosePlanner.findPendingDosePlans(
+                        lichSuTiemKeDonRepository.findActiveVaccinationHistoriesByMedicalRecord(hoSo.get().getMaHoSo()))
+                .stream()
                 .map(lichSu -> MuiTiemDuKienResponse.fromEntity(lichSu, now))
                 .toList();
-    }
-
-    private static Optional<LichSuTiemKeDon> findPendingDosePlan(List<LichSuTiemKeDon> cungVacXin) {
-        return cungVacXin.stream()
-                .filter(lichSu -> lichSu.getThoiGianTiemTiepTheo() != null)
-                .max(RECORDED_ORDER)
-                .filter(keHoach -> cungVacXin.stream().noneMatch(lichSu ->
-                        lichSu.getLoaiBanGhi() == LoaiBanGhi.TIEM && RECORDED_ORDER.compare(lichSu, keHoach) > 0));
     }
 
     private static void validateNextDoseTime(LoaiBanGhi loaiBanGhi, LocalDateTime thoiGianTiem,
