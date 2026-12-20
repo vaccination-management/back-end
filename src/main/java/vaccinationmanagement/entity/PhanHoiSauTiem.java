@@ -27,6 +27,10 @@ public class PhanHoiSauTiem {
     @JoinColumn(name = "ma_vac_xin")
     private VacXin vacXin;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ma_chi_tiet")
+    private LichSuTiemKeDon lichSuTiem;
+
     @Column(name = "thoi_gian_tiem")
     private LocalDateTime thoiGianTiem;
 

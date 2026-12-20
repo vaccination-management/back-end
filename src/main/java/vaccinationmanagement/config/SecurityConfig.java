@@ -40,7 +40,9 @@ public class SecurityConfig {
             "/api/v1/vaccines",
             "/api/v1/vaccines/*",
             "/api/v1/vaccination-schedules",
-            "/api/v1/vaccination-schedules/*"
+            "/api/v1/vaccination-schedules/*",
+            "/api/v1/feedback-types",
+            "/api/v1/feedback-types/*"
     };
 
     private static final String[] SWAGGER_ENDPOINTS = {
