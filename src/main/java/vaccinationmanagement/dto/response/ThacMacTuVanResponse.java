@@ -10,12 +10,13 @@ public record ThacMacTuVanResponse(
         Long maCauHoi,
         Long maNguoiDung,
         String tenNguoiDung,
-        Long maNhanVien,
-        String tenNhanVien,
         String email,
         String noiDungCauHoi,
-        String noiDungTraLoi,
         LocalDateTime ngayTao,
+        String noiDungTraLoi,
+        LocalDateTime thoiGianTraLoi,
+        Long maNhanVien,
+        String tenNhanVien,
         boolean laCauHoiThuongGap
 ) {
 
@@ -26,12 +27,13 @@ public record ThacMacTuVanResponse(
                 e.getMaCauHoi(),
                 nd != null ? nd.getMaNguoiDung() : null,
                 nd != null ? nd.getHoTen() : null,
-                nv != null ? nv.getMaNhanVien() : null,
-                nv != null ? nv.getHoTen() : null,
                 e.getEmail(),
                 e.getNoiDungCauHoi(),
-                e.getNoiDungTraLoi(),
                 e.getNgayTao(),
+                e.getNoiDungTraLoi(),
+                e.getThoiGianTraLoi(),
+                nv != null ? nv.getMaNhanVien() : null,
+                nv != null ? nv.getHoTen() : null,
                 e.isLaCauHoiThuongGap());
     }
 }
