@@ -40,6 +40,8 @@ public class SecurityConfig {
     private static final String[] PUBLIC_GET_ENDPOINTS = {
             "/api/v1/vaccines",
             "/api/v1/vaccines/*",
+            "/api/v1/epidemics",
+            "/api/v1/epidemics/*",
             "/api/v1/vaccination-schedules",
             "/api/v1/vaccination-schedules/*",
             "/api/v1/feedback-types",
