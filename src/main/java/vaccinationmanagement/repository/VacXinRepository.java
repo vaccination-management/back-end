@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import vaccinationmanagement.entity.VacXin;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -60,4 +61,7 @@ public interface VacXinRepository extends JpaRepository<VacXin, Long> {
                                 @Param("conHang") Boolean conHang,
                                 @Param("homNay") LocalDate homNay,
                                 Pageable pageable);
+
+    @Query("select v.maVacXin from VacXin v where v.thoiGianXoa is null")
+    List<Long> findActiveVaccineIds();
 }

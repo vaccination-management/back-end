@@ -133,4 +133,36 @@ public interface KhoVacXinRepository extends JpaRepository<KhoVacXin, Long> {
             """)
     Page<KhoVacXin> findExpiringLots(@Param("homNay") LocalDate homNay, @Param("denNgay") LocalDate denNgay,
                                      Pageable pageable);
+
+    interface VaccineStockSummary {
+        Long getMaVacXin();
+
+        String getTenVacXin();
+
+        String getDonViTinh();
+
+        Long getTonKhaDung();
+
+        Long getTonHetHan();
+
+        Long getSoLoKhaDung();
+
+        LocalDate getHanSuDungGanNhat();
+    }
+
+    @Query("""
+            select v.maVacXin as maVacXin, v.tenVacXin as tenVacXin, v.donViTinh as donViTinh,
+                   coalesce(sum(case when k.hanSuDung is null or k.hanSuDung >= :homNay then k.soLuongTon else 0 end), 0)
+                       as tonKhaDung,
+                   coalesce(sum(case when k.hanSuDung < :homNay then k.soLuongTon else 0 end), 0) as tonHetHan,
+                   coalesce(sum(case when k.soLuongTon > 0 and (k.hanSuDung is null or k.hanSuDung >= :homNay)
+                                     then 1 else 0 end), 0) as soLoKhaDung,
+                   min(case when k.soLuongTon > 0 and k.hanSuDung >= :homNay then k.hanSuDung end)
+                       as hanSuDungGanNhat
+            from VacXin v left join KhoVacXin k on k.vacXin = v and k.thoiGianXoa is null
+            where v.thoiGianXoa is null
+            group by v.maVacXin, v.tenVacXin, v.donViTinh
+            order by v.tenVacXin
+            """)
+    List<VaccineStockSummary> summarizeStockByVaccine(@Param("homNay") LocalDate homNay);
 }

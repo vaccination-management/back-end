@@ -10,6 +10,7 @@ import vaccinationmanagement.entity.PhieuNhapXuatKho;
 import vaccinationmanagement.entity.enumeration.LoaiPhieu;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -48,4 +49,25 @@ public interface PhieuNhapXuatKhoRepository extends JpaRepository<PhieuNhapXuatK
                                                @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                                @Param("truocThoiDiem") LocalDateTime truocThoiDiem,
                                                Pageable pageable);
+
+    interface VaccineStockMovement {
+        Long getMaVacXin();
+
+        Long getSoLuongNhap();
+
+        Long getSoLuongXuat();
+    }
+
+    @Query("""
+            select k.vacXin.maVacXin as maVacXin,
+                   coalesce(sum(case when p.loaiPhieu = vaccinationmanagement.entity.enumeration.LoaiPhieu.NHAP
+                                     then p.soLuong else 0 end), 0) as soLuongNhap,
+                   coalesce(sum(case when p.loaiPhieu = vaccinationmanagement.entity.enumeration.LoaiPhieu.XUAT
+                                     then p.soLuong else 0 end), 0) as soLuongXuat
+            from PhieuNhapXuatKho p join p.loKho k
+            where p.ngayThucHien >= :tuThoiDiem and p.ngayThucHien < :truocThoiDiem
+            group by k.vacXin.maVacXin
+            """)
+    List<VaccineStockMovement> sumStockMovementsByVaccine(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                                          @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }

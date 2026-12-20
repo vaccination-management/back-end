@@ -116,4 +116,21 @@ public interface DangKyTiemRepository extends JpaRepository<DangKyTiem, Long> {
                                          @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                          @Param("truocThoiDiem") LocalDateTime truocThoiDiem,
                                          Pageable pageable);
+
+    interface RegistrationStatusCount {
+        TrangThaiDangKy getTrangThai();
+
+        Long getSoLuong();
+    }
+
+    @Query("select count(d) from DangKyTiem d where d.trangThai = :trangThai")
+    long countRegistrationsByStatus(@Param("trangThai") TrangThaiDangKy trangThai);
+
+    @Query("""
+            select d.trangThai as trangThai, count(d) as soLuong from DangKyTiem d
+            where d.ngayDangKy >= :tuThoiDiem and d.ngayDangKy < :truocThoiDiem
+            group by d.trangThai
+            """)
+    List<RegistrationStatusCount> countRegistrationsByStatusBetween(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                                                    @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }

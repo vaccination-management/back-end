@@ -76,4 +76,11 @@ public interface LichTiemChungRepository extends JpaRepository<LichTiemChung, Lo
                                         @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem,
                                         Pageable pageable);
+
+    @Query("""
+            select count(l) from LichTiemChung l
+            where l.thoiGianXoa is null and l.thoiGianTiem >= :tuThoiDiem and l.thoiGianTiem < :truocThoiDiem
+            """)
+    long countActiveSchedulesBetween(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                     @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }

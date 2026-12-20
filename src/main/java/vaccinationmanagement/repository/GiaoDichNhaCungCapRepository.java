@@ -8,7 +8,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vaccinationmanagement.entity.GiaoDichNhaCungCap;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -56,4 +58,24 @@ public interface GiaoDichNhaCungCapRepository extends JpaRepository<GiaoDichNhaC
                                                         @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem,
                                                         Pageable pageable);
+
+    interface DailyCost {
+        Integer getNam();
+
+        Integer getThang();
+
+        Integer getNgay();
+
+        BigDecimal getTongTien();
+    }
+
+    @Query("""
+            select year(g.ngayGiaoDich) as nam, month(g.ngayGiaoDich) as thang, day(g.ngayGiaoDich) as ngay,
+                   coalesce(sum(g.gia), 0) as tongTien
+            from GiaoDichNhaCungCap g
+            where g.thoiGianXoa is null and g.ngayGiaoDich >= :tuThoiDiem and g.ngayGiaoDich < :truocThoiDiem
+            group by year(g.ngayGiaoDich), month(g.ngayGiaoDich), day(g.ngayGiaoDich)
+            """)
+    List<DailyCost> sumSupplierCostByDay(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }

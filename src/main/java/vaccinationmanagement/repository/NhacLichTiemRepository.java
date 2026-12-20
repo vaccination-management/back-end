@@ -68,4 +68,7 @@ public interface NhacLichTiemRepository extends JpaRepository<NhacLichTiem, Long
             """)
     List<Long> findDueReminderIds(@Param("trangThaiGui") TrangThaiGui trangThaiGui,
                                   @Param("thoiDiem") LocalDateTime thoiDiem);
+
+    @Query("select count(r) from NhacLichTiem r where r.thoiGianXoa is null and r.trangThaiGui = :trangThaiGui")
+    long countRemindersByStatus(@Param("trangThaiGui") TrangThaiGui trangThaiGui);
 }

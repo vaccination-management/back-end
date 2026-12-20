@@ -52,4 +52,55 @@ public interface LichSuTiemKeDonRepository extends JpaRepository<LichSuTiemKeDon
             """)
     List<Long> findMedicalRecordIdsWithUnremindedDosePlans(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                                            @Param("denThoiDiem") LocalDateTime denThoiDiem);
+
+    interface DailyShotCount {
+        Integer getNam();
+
+        Integer getThang();
+
+        Integer getNgay();
+
+        Long getSoLuong();
+    }
+
+    interface VaccineShotCount {
+        Long getMaVacXin();
+
+        String getTenVacXin();
+
+        Long getSoLuong();
+    }
+
+    String SHOT_FILTER = """
+            where l.thoiGianXoa is null and l.loaiBanGhi = vaccinationmanagement.entity.enumeration.LoaiBanGhi.TIEM
+              and l.thoiGianTiem >= :tuThoiDiem and l.thoiGianTiem < :truocThoiDiem
+            """;
+
+    @Query("select count(l) from LichSuTiemKeDon l " + SHOT_FILTER)
+    long countShotsBetween(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                           @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
+
+    @Query("select count(distinct l.hoSo.nguoiDung.maNguoiDung) from LichSuTiemKeDon l " + SHOT_FILTER)
+    long countVaccinatedCustomersBetween(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
+
+    @Query("""
+            select year(l.thoiGianTiem) as nam, month(l.thoiGianTiem) as thang, day(l.thoiGianTiem) as ngay,
+                   count(l) as soLuong
+            from LichSuTiemKeDon l
+            """ + SHOT_FILTER + """
+            group by year(l.thoiGianTiem), month(l.thoiGianTiem), day(l.thoiGianTiem)
+            """)
+    List<DailyShotCount> countShotsByDay(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
+
+    @Query("""
+            select v.maVacXin as maVacXin, v.tenVacXin as tenVacXin, count(l) as soLuong
+            from LichSuTiemKeDon l join l.vacXin v
+            """ + SHOT_FILTER + """
+            group by v.maVacXin, v.tenVacXin
+            order by count(l) desc
+            """)
+    List<VaccineShotCount> countShotsByVaccine(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                               @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }
