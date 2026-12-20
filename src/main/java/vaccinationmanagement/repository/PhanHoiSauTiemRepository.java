@@ -50,4 +50,8 @@ public interface PhanHoiSauTiemRepository extends JpaRepository<PhanHoiSauTiem, 
                                                         @Param("tuThoiDiem") LocalDateTime tuThoiDiem,
                                                         @Param("truocThoiDiem") LocalDateTime truocThoiDiem,
                                                         Pageable pageable);
+
+    @Query("select count(p) from PhanHoiSauTiem p where p.ngayGui >= :tuThoiDiem and p.ngayGui < :truocThoiDiem")
+    long countPostVaccinationFeedbacksBetween(@Param("tuThoiDiem") LocalDateTime tuThoiDiem,
+                                              @Param("truocThoiDiem") LocalDateTime truocThoiDiem);
 }

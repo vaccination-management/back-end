@@ -53,4 +53,7 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Long> {
                                    @Param("tenVaiTro") String tenVaiTro,
                                    @Param("trangThai") TrangThaiTaiKhoan trangThai,
                                    Pageable pageable);
+
+    @Query("select count(nv) from NhanVien nv where nv.thoiGianXoa is null")
+    long countActiveEmployees();
 }

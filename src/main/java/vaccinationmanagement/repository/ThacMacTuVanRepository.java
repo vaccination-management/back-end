@@ -58,4 +58,7 @@ public interface ThacMacTuVanRepository extends JpaRepository<ThacMacTuVan, Long
     @Query(value = "select c from ThacMacTuVan c " + FAQ_FILTER,
             countQuery = "select count(c) from ThacMacTuVan c " + FAQ_FILTER)
     Page<ThacMacTuVan> searchFrequentlyAskedQuestions(@Param("keyword") String keyword, Pageable pageable);
+
+    @Query("select count(c) from ThacMacTuVan c where c.thoiGianXoa is null and c.noiDungTraLoi is null")
+    long countUnansweredConsultations();
 }
