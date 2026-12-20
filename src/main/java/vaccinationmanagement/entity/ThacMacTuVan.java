@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ThacMacTuVan {
+public class ThacMacTuVan extends AuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,7 +40,17 @@ public class ThacMacTuVan {
     @Column(name = "ngay_tao")
     private LocalDateTime ngayTao;
 
+    @Column(name = "thoi_gian_tra_loi")
+    private LocalDateTime thoiGianTraLoi;
+
     @ColumnDefault("0")
     @Column(name = "la_cau_hoi_thuong_gap", nullable = false)
     private boolean laCauHoiThuongGap;
+
+    @Column(name = "thoi_gian_xoa")
+    private LocalDateTime thoiGianXoa;
+
+    public boolean daXoa() {
+        return thoiGianXoa != null;
+    }
 }
