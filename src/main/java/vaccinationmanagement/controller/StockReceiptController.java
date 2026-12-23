@@ -55,6 +55,7 @@ public class StockReceiptController {
 
     @Operation(summary = "Nhập vắc xin: cộng vào lô cùng số lô, hoặc tạo lô mới; gửi lại cùng Idempotency-Key "
             + "sẽ nhận lại phiếu cũ thay vì nhập thêm")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_KHO')")
     @PostMapping("/import")
     public ResponseEntity<PhieuNhapXuatKhoResponse> importStock(
             @Parameter(description = IDEMPOTENCY_KEY_DESCRIPTION) @RequestHeader(IDEMPOTENCY_KEY_HEADER) String idempotencyKey,
@@ -65,6 +66,7 @@ public class StockReceiptController {
 
     @Operation(summary = "Xuất vắc xin khỏi một lô, báo lỗi nếu không đủ; gửi lại cùng Idempotency-Key "
             + "sẽ nhận lại phiếu cũ thay vì xuất thêm")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_KHO')")
     @PostMapping("/export")
     public ResponseEntity<PhieuNhapXuatKhoResponse> exportStock(
             @Parameter(description = IDEMPOTENCY_KEY_DESCRIPTION) @RequestHeader(IDEMPOTENCY_KEY_HEADER) String idempotencyKey,

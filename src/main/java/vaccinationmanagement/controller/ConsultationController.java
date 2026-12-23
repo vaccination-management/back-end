@@ -66,7 +66,7 @@ public class ConsultationController {
     }
 
     @Operation(summary = "Danh sách câu hỏi, lọc theo nội dung, người hỏi, đã/chưa trả lời, FAQ, khoảng ngày")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping
     public PageResponse<ThacMacTuVanResponse> searchConsultations(
             @ParameterObject ThacMacTuVanSearchRequest filter,
@@ -76,14 +76,14 @@ public class ConsultationController {
     }
 
     @Operation(summary = "Chi tiết câu hỏi")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping("/{id}")
     public ThacMacTuVanResponse getConsultationById(@PathVariable Long id) {
         return consultationService.getConsultationById(id);
     }
 
     @Operation(summary = "Trả lời (hoặc sửa câu trả lời) và gửi email cho người hỏi")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PatchMapping("/{id}/answer")
     public ThacMacTuVanResponse answerConsultation(@PathVariable Long id,
                                                    @Valid @RequestBody AnswerConsultationRequest request,
@@ -92,7 +92,7 @@ public class ConsultationController {
     }
 
     @Operation(summary = "Đưa vào hoặc bỏ khỏi câu hỏi thường gặp; chỉ câu hỏi đã trả lời mới đưa vào được")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PatchMapping("/{id}/faq")
     public ThacMacTuVanResponse updateConsultationFaq(@PathVariable Long id,
                                                       @Valid @RequestBody UpdateConsultationFaqRequest request) {

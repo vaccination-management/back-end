@@ -39,7 +39,7 @@ public class ReminderController {
     }
 
     @Operation(summary = "Danh sách nhắc lịch, lọc theo khách, email, trạng thái gửi, khoảng ngày gửi")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping
     public PageResponse<NhacLichTiemResponse> searchReminders(
             @ParameterObject NhacLichTiemSearchRequest filter,
@@ -49,14 +49,14 @@ public class ReminderController {
     }
 
     @Operation(summary = "Chi tiết nhắc lịch")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @GetMapping("/{id}")
     public NhacLichTiemResponse getReminderById(@PathVariable Long id) {
         return reminderService.getReminderById(id);
     }
 
     @Operation(summary = "Tạo nhắc lịch; hệ thống tự gửi khi đến thời gian gửi")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NhacLichTiemResponse createReminder(@Valid @RequestBody NhacLichTiemRequest request,
@@ -65,7 +65,7 @@ public class ReminderController {
     }
 
     @Operation(summary = "Sửa nhắc lịch chưa gửi; nhắc lịch gửi thất bại quay về chờ gửi")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PutMapping("/{id}")
     public NhacLichTiemResponse updateReminder(@PathVariable Long id,
                                                @Valid @RequestBody NhacLichTiemRequest request) {
@@ -73,7 +73,7 @@ public class ReminderController {
     }
 
     @Operation(summary = "Xóa mềm nhắc lịch")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteReminder(@PathVariable Long id) {
@@ -81,7 +81,7 @@ public class ReminderController {
     }
 
     @Operation(summary = "Gửi ngay email nhắc lịch (lịch sử tiêm, mũi sắp tới, giá dự kiến); kết quả ở trangThaiGui")
-    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_HO_TRO', 'NV_Y_TE')")
     @PostMapping("/{id}/send")
     public NhacLichTiemResponse sendReminder(@PathVariable Long id) {
         return reminderService.sendReminder(id);

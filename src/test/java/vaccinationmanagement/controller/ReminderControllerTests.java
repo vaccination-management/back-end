@@ -172,6 +172,13 @@ class ReminderControllerTests {
                         .header("Authorization", doctorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(reminderJson(customer.getMaNguoiDung(), null, null, null)))
+                .andExpect(status().isCreated());
+
+        String financeToken = bearer(staff("junit_nl_tc", RoleNames.NV_TAI_CHINH, "079099996003").getTaiKhoan());
+        mockMvc.perform(post("/api/v1/reminders")
+                        .header("Authorization", financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(reminderJson(customer.getMaNguoiDung(), null, null, null)))
                 .andExpect(status().isForbidden());
     }
 

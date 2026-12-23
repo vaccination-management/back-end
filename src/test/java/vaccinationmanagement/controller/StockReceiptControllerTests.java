@@ -96,7 +96,7 @@ class StockReceiptControllerTests {
     void importingSameLotAddsToExistingStock() throws Exception {
         Long maLoKho = importLot("JK-002", 40);
         mockMvc.perform(post("/api/v1/stock-receipts/import").header(IDEMPOTENCY_KEY, newKey())
-                        .header("Authorization", financeToken)
+                        .header("Authorization", warehouseToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(importJson("JK-002", EXPIRY, 60, "250000")))
                 .andExpect(status().isCreated())
@@ -157,7 +157,7 @@ class StockReceiptControllerTests {
         Long maLoKho = importLot("JK-006", 50);
 
         mockMvc.perform(post("/api/v1/stock-receipts/export").header(IDEMPOTENCY_KEY, newKey())
-                        .header("Authorization", financeToken)
+                        .header("Authorization", warehouseToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(exportJson(maLoKho, 20)))
                 .andExpect(status().isCreated())
@@ -219,7 +219,7 @@ class StockReceiptControllerTests {
         Number maPhieuKho = JsonPath.read(first, "$.maPhieuKho");
 
         mockMvc.perform(post("/api/v1/stock-receipts/import").header(IDEMPOTENCY_KEY, key)
-                        .header("Authorization", financeToken)
+                        .header("Authorization", warehouseToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -306,6 +306,27 @@ class StockReceiptControllerTests {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/stock-receipts").header("Authorization", medicalToken))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void financeViewsReceiptsButCannotImportOrExport() throws Exception {
+        Long maLoKho = importLot("JK-009", 10);
+
+        mockMvc.perform(post("/api/v1/stock-receipts/import").header(IDEMPOTENCY_KEY, newKey())
+                        .header("Authorization", financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(importJson("JK-009", EXPIRY, 5, "1")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/stock-receipts/export").header(IDEMPOTENCY_KEY, newKey())
+                        .header("Authorization", financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(exportJson(maLoKho, 1)))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/stock-receipts")
+                        .param("maLoKho", maLoKho.toString())
+                        .header("Authorization", financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     private static String newKey() {

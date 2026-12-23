@@ -182,7 +182,8 @@ class ConsultationControllerTests {
                         .header("Authorization", doctorToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(answerJson("Bác sĩ trả lời")))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.noiDungTraLoi").value("Bác sĩ trả lời"));
         mockMvc.perform(get("/api/v1/consultations").header("Authorization", customerToken))
                 .andExpect(status().isForbidden());
         mockMvc.perform(patch("/api/v1/consultations/{id}/answer", -1L)
