@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vaccinationmanagement.dto.request.GiaoDichKhachHangRequest;
 import vaccinationmanagement.dto.request.GiaoDichKhachHangSearchRequest;
 import vaccinationmanagement.dto.response.GiaoDichKhachHangResponse;
+import vaccinationmanagement.dto.response.KhachHangThuTienResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.entity.GiaoDichKhachHang;
 import vaccinationmanagement.entity.NguoiDung;
@@ -135,6 +136,14 @@ public class CustomerTransactionServiceImpl implements CustomerTransactionServic
     @Transactional
     public void deleteCustomerTransaction(Long maGiaoDich) {
         findCustomerTransactionById(maGiaoDich).setThoiGianXoa(LocalDateTime.now());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<KhachHangThuTienResponse> getPayingCustomers() {
+        return nguoiDungRepository.findActiveCustomers().stream()
+                .map(KhachHangThuTienResponse::fromEntity)
+                .toList();
     }
 
     private static BigDecimal computeTransactionTotal(VacXin vacXin, int soLuong) {

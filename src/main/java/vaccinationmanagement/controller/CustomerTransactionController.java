@@ -16,9 +16,12 @@ import org.springframework.web.bind.annotation.*;
 import vaccinationmanagement.dto.request.GiaoDichKhachHangRequest;
 import vaccinationmanagement.dto.request.GiaoDichKhachHangSearchRequest;
 import vaccinationmanagement.dto.response.GiaoDichKhachHangResponse;
+import vaccinationmanagement.dto.response.KhachHangThuTienResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.security.JwtService;
 import vaccinationmanagement.service.CustomerTransactionService;
+
+import java.util.List;
 
 @Tag(name = "Customer transactions", description = "Giao dịch thanh toán vắc xin của khách hàng")
 @RestController
@@ -46,6 +49,13 @@ public class CustomerTransactionController {
             @ParameterObject
             @PageableDefault(size = 20, sort = "ngayGiaoDich", direction = Sort.Direction.DESC) Pageable pageable) {
         return customerTransactionService.searchCustomerTransactions(filter, pageable);
+    }
+
+    @Operation(summary = "Khách hàng có thể chọn khi thu tiền (mã, họ tên, số điện thoại, email)")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_TAI_CHINH')")
+    @GetMapping("/lookups/customers")
+    public List<KhachHangThuTienResponse> getPayingCustomers() {
+        return customerTransactionService.getPayingCustomers();
     }
 
     @Operation(summary = "Chi tiết giao dịch (dùng để in biên lai)")

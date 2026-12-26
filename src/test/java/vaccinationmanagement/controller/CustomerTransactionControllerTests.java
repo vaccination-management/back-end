@@ -114,6 +114,47 @@ class CustomerTransactionControllerTests {
     }
 
     @Test
+    void cashierLooksUpCustomersWithoutReadingFullProfiles() throws Exception {
+        mockMvc.perform(get("/api/v1/customer-transactions/lookups/customers").header("Authorization", financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.maNguoiDung == " + customer.getMaNguoiDung() + ")].hoTen")
+                        .value("Khách Thanh Toán"))
+                .andExpect(jsonPath("$[?(@.maNguoiDung == " + otherCustomer.getMaNguoiDung() + ")].soDienThoai")
+                        .value("0999000972"))
+                .andExpect(jsonPath("$[0].ngaySinh").doesNotExist())
+                .andExpect(jsonPath("$[0].diaChi").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/users").header("Authorization", financeToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/customer-transactions/lookups/customers").header("Authorization", supportToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/customer-transactions/lookups/customers").header("Authorization", customerToken))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/customer-transactions/lookups/customers"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void transactionCarriesAddressAndGuardianForTheReceipt() throws Exception {
+        NguoiDung child = nguoiDungRepository.save(NguoiDung.builder()
+                .hoTen("Bé Biên Lai").soDienThoai("0999000973")
+                .diaChi("12 Đường Kiểm Thử, TP.HCM").nguoiGiamHo("Mẹ Kiểm Thử").build());
+        String body = mockMvc.perform(post("/api/v1/customer-transactions")
+                        .header("Authorization", financeToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(transactionJson(child.getMaNguoiDung(), vaccine.getMaVacXin(), null, null, 1, null)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Long id = Long.valueOf(body.replaceAll("(?s).*\"maGiaoDich\":(\\d+).*", "$1"));
+
+        mockMvc.perform(get("/api/v1/customer-transactions/{id}", id).header("Authorization", financeToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tenNguoiDung").value("Bé Biên Lai"))
+                .andExpect(jsonPath("$.diaChi").value("12 Đường Kiểm Thử, TP.HCM"))
+                .andExpect(jsonPath("$.nguoiGiamHo").value("Mẹ Kiểm Thử"));
+    }
+
+    @Test
     void createValidatesInput() throws Exception {
         createTransaction("JUNIT-HD-DUP", customer, vaccine);
 

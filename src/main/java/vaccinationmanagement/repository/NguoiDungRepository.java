@@ -63,6 +63,9 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
             countQuery = "select count(n) from NguoiDung n left join n.taiKhoan t " + SEARCH_FILTER)
     Page<NguoiDung> searchCustomers(@Param("keyword") String keyword, Pageable pageable);
 
+    @Query("select n from NguoiDung n left join fetch n.taiKhoan where n.thoiGianXoa is null order by n.hoTen")
+    List<NguoiDung> findActiveCustomers();
+
     @Query("select count(n) from NguoiDung n where n.thoiGianXoa is null")
     long countActiveCustomers();
 }
