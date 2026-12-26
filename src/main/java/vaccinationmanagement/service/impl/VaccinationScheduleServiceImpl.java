@@ -9,11 +9,13 @@ import vaccinationmanagement.dto.request.LichTiemChungRequest;
 import vaccinationmanagement.dto.request.LichTiemChungSearchRequest;
 import vaccinationmanagement.dto.response.DangKyTheoLichResponse;
 import vaccinationmanagement.dto.response.LichTiemChungResponse;
+import vaccinationmanagement.dto.response.NhanVienPhuTrachResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.entity.LichTiemChung;
 import vaccinationmanagement.entity.NhanVien;
 import vaccinationmanagement.entity.VacXin;
 import vaccinationmanagement.entity.enumeration.TrangThaiDangKy;
+import vaccinationmanagement.entity.enumeration.TrangThaiTaiKhoan;
 import vaccinationmanagement.exception.BadRequestException;
 import vaccinationmanagement.exception.ConflictException;
 import vaccinationmanagement.exception.ResourceNotFoundException;
@@ -131,6 +133,14 @@ public class VaccinationScheduleServiceImpl implements VaccinationScheduleServic
         return PageResponse.from(dangKyTiemRepository
                 .searchRegistrationsBySchedule(maLichTiem, trangThai, pageable)
                 .map(DangKyTheoLichResponse::fromEntity));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NhanVienPhuTrachResponse> getScheduleMedicalStaff() {
+        return nhanVienRepository.findActiveEmployeesByRole(RoleNames.NV_Y_TE, TrangThaiTaiKhoan.HOAT_DONG).stream()
+                .map(NhanVienPhuTrachResponse::fromEntity)
+                .toList();
     }
 
     private LichTiemChung findScheduleById(Long maLichTiem) {

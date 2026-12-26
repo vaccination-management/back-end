@@ -33,6 +33,8 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -242,11 +244,34 @@ class VaccinationScheduleControllerTests {
     }
 
     @Test
-    void onlyAdminCanWriteSchedules() throws Exception {
+    void medicalStaffCreatesAndUpdatesSchedulesButOnlyAdminDeletes() throws Exception {
         mockMvc.perform(post("/api/v1/vaccination-schedules")
                         .header("Authorization", doctorToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(scheduleJson(vaccine.getMaVacXin(), null, NEXT_WEEK, 10)))
+                        .content(scheduleJson(vaccine.getMaVacXin(), null, NEXT_WEEK.plusDays(5), 10, "JUnitLich Trạm Y Tế")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(put("/api/v1/vaccination-schedules/{id}", emptySchedule.getMaLichTiem())
+                        .header("Authorization", doctorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(scheduleJson(vaccine.getMaVacXin(), null, NEXT_WEEK.plusDays(1), 25, "JUnitLich Trạm B")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soLuongDuKien").value(25));
+
+        mockMvc.perform(delete("/api/v1/vaccination-schedules/{id}", emptySchedule.getMaLichTiem())
+                        .header("Authorization", doctorToken))
+                .andExpect(status().isForbidden());
+
+        String warehouseToken = bearer(warehouseStaff.getTaiKhoan());
+        mockMvc.perform(post("/api/v1/vaccination-schedules")
+                        .header("Authorization", warehouseToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(scheduleJson(vaccine.getMaVacXin(), null, NEXT_WEEK.plusDays(6), 10, "JUnitLich Trạm Kho")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/v1/vaccination-schedules/{id}", emptySchedule.getMaLichTiem())
+                        .header("Authorization", warehouseToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(scheduleJson(vaccine.getMaVacXin(), null, NEXT_WEEK.plusDays(1), 30, "JUnitLich Trạm B")))
                 .andExpect(status().isForbidden());
     }
 
@@ -344,6 +369,29 @@ class VaccinationScheduleControllerTests {
         mockMvc.perform(get("/api/v1/vaccination-schedules/{id}/registrations", bookedSchedule.getMaLichTiem()))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/v1/vaccination-schedules/{id}/registrations", bookedSchedule.getMaLichTiem())
+                        .header("Authorization", bearer(warehouseStaff.getTaiKhoan())))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void medicalStaffListShowsOnlyActiveMedicalStaff() throws Exception {
+        NhanVien locked = createStaff("junit_lich_bs_khoa", RoleNames.NV_Y_TE, "Bác Sĩ Bị Khóa", "079099993004");
+        locked.getTaiKhoan().setTrangThai(TrangThaiTaiKhoan.BI_KHOA);
+        taiKhoanRepository.save(locked.getTaiKhoan());
+
+        mockMvc.perform(get("/api/v1/vaccination-schedules/lookups/medical-staff").header("Authorization", doctorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].hoTen").value(hasItem("Bác Sĩ Kiểm Thử")))
+                .andExpect(jsonPath("$[*].hoTen").value(not(hasItem("Bác Sĩ Bị Khóa"))))
+                .andExpect(jsonPath("$[*].hoTen").value(not(hasItem("Kho Kiểm Thử"))))
+                .andExpect(jsonPath("$[*].hoTen").value(not(hasItem("Admin Kiểm Thử"))))
+                .andExpect(jsonPath("$[0].cmnd").doesNotExist());
+
+        mockMvc.perform(get("/api/v1/vaccination-schedules/lookups/medical-staff").header("Authorization", adminToken))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/vaccination-schedules/lookups/medical-staff"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/vaccination-schedules/lookups/medical-staff")
                         .header("Authorization", bearer(warehouseStaff.getTaiKhoan())))
                 .andExpect(status().isForbidden());
     }

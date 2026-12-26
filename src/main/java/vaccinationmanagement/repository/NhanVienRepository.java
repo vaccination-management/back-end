@@ -56,4 +56,13 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, Long> {
 
     @Query("select count(nv) from NhanVien nv where nv.thoiGianXoa is null")
     long countActiveEmployees();
+
+    @Query("""
+            select nv from NhanVien nv join nv.taiKhoan t join t.vaiTro v
+            where nv.thoiGianXoa is null and t.thoiGianXoa is null
+              and v.tenVaiTro = :tenVaiTro and t.trangThai = :trangThai
+            order by nv.hoTen
+            """)
+    List<NhanVien> findActiveEmployeesByRole(@Param("tenVaiTro") String tenVaiTro,
+                                             @Param("trangThai") TrangThaiTaiKhoan trangThai);
 }

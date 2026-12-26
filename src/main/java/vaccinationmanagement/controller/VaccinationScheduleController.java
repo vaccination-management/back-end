@@ -16,9 +16,12 @@ import vaccinationmanagement.dto.request.LichTiemChungRequest;
 import vaccinationmanagement.dto.request.LichTiemChungSearchRequest;
 import vaccinationmanagement.dto.response.DangKyTheoLichResponse;
 import vaccinationmanagement.dto.response.LichTiemChungResponse;
+import vaccinationmanagement.dto.response.NhanVienPhuTrachResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.entity.enumeration.TrangThaiDangKy;
 import vaccinationmanagement.service.VaccinationScheduleService;
+
+import java.util.List;
 
 @Tag(name = "Vaccination schedules", description = "Lịch tiêm chủng")
 @RestController
@@ -38,6 +41,13 @@ public class VaccinationScheduleController {
         return vaccinationScheduleService.searchSchedules(filter, pageable);
     }
 
+    @Operation(summary = "Nhân viên y tế đang hoạt động có thể phụ trách lịch tiêm")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_Y_TE')")
+    @GetMapping("/lookups/medical-staff")
+    public List<NhanVienPhuTrachResponse> getScheduleMedicalStaff() {
+        return vaccinationScheduleService.getScheduleMedicalStaff();
+    }
+
     @Operation(summary = "Chi tiết lịch tiêm")
     @SecurityRequirements
     @GetMapping("/{id}")
@@ -46,7 +56,7 @@ public class VaccinationScheduleController {
     }
 
     @Operation(summary = "Lập lịch tiêm")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_Y_TE')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public LichTiemChungResponse createSchedule(@Valid @RequestBody LichTiemChungRequest request) {
@@ -54,7 +64,7 @@ public class VaccinationScheduleController {
     }
 
     @Operation(summary = "Sửa lịch tiêm chưa diễn ra")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'NV_Y_TE')")
     @PutMapping("/{id}")
     public LichTiemChungResponse updateSchedule(@PathVariable Long id, @Valid @RequestBody LichTiemChungRequest request) {
         return vaccinationScheduleService.updateSchedule(id, request);

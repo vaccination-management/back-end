@@ -5,8 +5,11 @@ import vaccinationmanagement.dto.request.LichTiemChungRequest;
 import vaccinationmanagement.dto.request.LichTiemChungSearchRequest;
 import vaccinationmanagement.dto.response.DangKyTheoLichResponse;
 import vaccinationmanagement.dto.response.LichTiemChungResponse;
+import vaccinationmanagement.dto.response.NhanVienPhuTrachResponse;
 import vaccinationmanagement.dto.response.PageResponse;
 import vaccinationmanagement.entity.enumeration.TrangThaiDangKy;
+
+import java.util.List;
 
 public interface VaccinationScheduleService {
 
@@ -22,4 +25,6 @@ public interface VaccinationScheduleService {
 
     PageResponse<DangKyTheoLichResponse> getScheduleRegistrations(Long maLichTiem, TrangThaiDangKy trangThai,
                                                                   Pageable pageable);
+
+    List<NhanVienPhuTrachResponse> getScheduleMedicalStaff();
 }
