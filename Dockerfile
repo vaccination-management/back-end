@@ -6,10 +6,10 @@ COPY src src
 RUN mvn -q -B -DskipTests package && cp target/*.jar app.jar
 
 FROM eclipse-temurin:21-jre
-ENV TZ=Asia/Ho_Chi_Minh
+ENV TZ=Asia/Ho_Chi_Minh JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 WORKDIR /app
 RUN groupadd --system app && useradd --system --gid app app
 COPY --from=build /app/app.jar app.jar
 USER app
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Duser.timezone=Asia/Ho_Chi_Minh", "-jar", "app.jar"]

@@ -4,7 +4,7 @@ REST API for a vaccination center (customers, staff, vaccines, stock, schedules,
 
 ## Stack
 - Java 21, Spring Boot **4.2** (Spring 7, Hibernate 7, Jackson 3), Maven wrapper (Maven 3.9.12 — IntelliJ 2024.2 cannot import Maven 3.10)
-- SQL Server (`QuanLyTiemChung`), JPA `ddl-auto: update` — no migration tool
+- SQL Server (`QuanLyTiemChung`) locally, PostgreSQL (Neon) in production on Render; JPA `ddl-auto: update` — no migration tool. Keep JPQL and `@ColumnDefault` portable to both (e.g. boolean default `'false'`, not `0`)
 - Spring Security + OAuth2 Resource Server (HS256 JWT), springdoc 3.2.1 (Swagger), Spring Mail + Thymeleaf (HTML emails), Lombok
 
 Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`; `@AutoConfigureMockMvc` is in `org.springframework.boot.webmvc.test.autoconfigure`.
@@ -20,6 +20,7 @@ Boot 4 renamed starters: use `spring-boot-starter-webmvc`, `spring-boot-starter-
 - Required: `DB_PASSWORD`, `JWT_SECRET` (base64, ≥32 bytes). Mail: `MAIL_USERNAME`, `MAIL_PASSWORD` (Gmail App Password), `FRONTEND_URL`.
 - `.env` is read as ISO-8859-1: keep Vietnamese values in `application.yml` defaults, not in `.env`.
 - Seed data: `src/main/resources/db/seed_data.sql` (all passwords `123456`, BCrypt; one account per role: `admin`, `nv.lan` y tế, `nv.minh` kho, `nv.tuan` tài chính, `nv.hoa` hỗ trợ, customers `an.nguyen`…). Run once on an empty DB after the app has created the tables, with `sqlcmd ... -f 65001`; script sets `QUOTED_IDENTIFIER ON` (needed for filtered unique indexes).
+- Deploy: `render.yaml` (Render Blueprint, Docker, free plan). `DB_URL` overrides the SQL Server URL built from `DB_HOST`/`DB_PORT`/`DB_NAME` (e.g. `jdbc:postgresql://<host>/<db>?sslmode=require`); `PORT` sets the server port. Render free blocks SMTP ports, so a non-empty `BREVO_API_KEY` makes `EmailService` send through the Brevo HTTPS API (sender `MAIL_FROM`) instead of SMTP. PostgreSQL seed: `db/seed_data_postgres.sql` (same data as `seed_data.sql`; keep both in sync). Running against Postgres on Windows needs `-Duser.timezone=Asia/Ho_Chi_Minh` (the JVM reports `Asia/Saigon`, which Postgres rejects).
 - Data changes Hibernate can't do (renames, moves, drops) go in an idempotent script in `src/main/resources/db/` (e.g. `migration_srs_foundation.sql`), run manually after starting the app once.
 
 ## Layout (`src/main/java/vaccinationmanagement`)
