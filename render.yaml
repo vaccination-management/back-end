@@ -16,6 +16,12 @@ services:
         sync: false
       - key: DB_POOL_SIZE
         value: "5"
+      - key: DB_MIN_IDLE
+        value: "0"
+      - key: DB_IDLE_TIMEOUT
+        value: "60000"
+      - key: REMINDER_SEND_CRON
+        value: "0 0 * * * *"
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL

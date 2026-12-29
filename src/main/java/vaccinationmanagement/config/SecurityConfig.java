@@ -38,6 +38,7 @@ public class SecurityConfig {
     };
 
     private static final String[] PUBLIC_GET_ENDPOINTS = {
+            "/api/v1/health",
             "/api/v1/vaccines",
             "/api/v1/vaccines/*",
             "/api/v1/epidemics",
