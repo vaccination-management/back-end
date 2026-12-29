@@ -21,8 +21,8 @@ public interface PhanHoiCapCaoRepository extends JpaRepository<PhanHoiCapCao, Lo
                    or lower(p.noiDung) like :keyword)
               and (:maNguoiDung is null or n.maNguoiDung = :maNguoiDung)
               and (:maLoaiPhanHoi is null or l.maLoaiPhanHoi = :maLoaiPhanHoi)
-              and (:tuThoiDiem is null or p.ngayGui >= :tuThoiDiem)
-              and (:truocThoiDiem is null or p.ngayGui < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or p.ngayGui >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or p.ngayGui < :truocThoiDiem)
             """;
 
     @Query("""

@@ -20,8 +20,8 @@ public interface PhieuNhapXuatKhoRepository extends JpaRepository<PhieuNhapXuatK
             where (:loaiPhieu is null or p.loaiPhieu = :loaiPhieu)
               and (:maVacXin is null or v.maVacXin = :maVacXin)
               and (:maLoKho is null or l.maLoKho = :maLoKho)
-              and (:tuThoiDiem is null or p.ngayThucHien >= :tuThoiDiem)
-              and (:truocThoiDiem is null or p.ngayThucHien < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or p.ngayThucHien >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or p.ngayThucHien < :truocThoiDiem)
             """;
 
     @Query("""

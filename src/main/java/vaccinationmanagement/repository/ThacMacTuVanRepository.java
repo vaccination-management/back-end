@@ -26,8 +26,8 @@ public interface ThacMacTuVanRepository extends JpaRepository<ThacMacTuVan, Long
                    or (:daTraLoi = true and c.noiDungTraLoi is not null)
                    or (:daTraLoi = false and c.noiDungTraLoi is null))
               and (:laCauHoiThuongGap is null or c.laCauHoiThuongGap = :laCauHoiThuongGap)
-              and (:tuThoiDiem is null or c.ngayTao >= :tuThoiDiem)
-              and (:truocThoiDiem is null or c.ngayTao < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or c.ngayTao >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or c.ngayTao < :truocThoiDiem)
             """;
 
     String FAQ_FILTER = """

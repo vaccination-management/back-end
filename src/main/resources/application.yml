@@ -1,3 +1,6 @@
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: vaccination-management-backend
@@ -6,10 +9,11 @@ spring:
     import: optional:file:.env[.properties]
 
   datasource:
-    url: jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:QuanLyTiemChung};encrypt=true;trustServerCertificate=true
+    url: ${DB_URL:jdbc:sqlserver://${DB_HOST:localhost}:${DB_PORT:1433};databaseName=${DB_NAME:QuanLyTiemChung};encrypt=true;trustServerCertificate=true}
     username: ${DB_USER:sa}
     password: ${DB_PASSWORD}
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
 
   jpa:
     show-sql: false
@@ -53,6 +57,7 @@ app:
     from: ${MAIL_FROM:${MAIL_USERNAME:}}
     from-name: ${MAIL_FROM_NAME:Trung tâm Tiêm chủng}
     hotline: ${MAIL_HOTLINE:1900 1234}
+    brevo-api-key: ${BREVO_API_KEY:}
   password-reset:
     url: ${FRONTEND_URL:http://localhost:3000}/reset-password
     expiration: ${PASSWORD_RESET_EXPIRATION:15m}

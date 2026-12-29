@@ -401,9 +401,9 @@ class ReminderControllerTests {
 
         assertThat(jdbcTemplate.queryForObject("""
                 select count(*) from nhac_lich_tiem
-                where ma_nguoi_dung = ? and tu_dong = 1 and trang_thai_gui = 'THAT_BAI' and email is null
+                where ma_nguoi_dung = ? and tu_dong = ? and trang_thai_gui = 'THAT_BAI' and email is null
                   and loi_gui = N'Khách hàng chưa có email, cần liên hệ trực tiếp'
-                """, Integer.class, walkInCustomer.getMaNguoiDung())).isEqualTo(1);
+                """, Integer.class, walkInCustomer.getMaNguoiDung(), true)).isEqualTo(1);
     }
 
     @Test
@@ -447,8 +447,8 @@ class ReminderControllerTests {
 
     private int automaticReminderCount(NguoiDung nguoiDung) {
         return jdbcTemplate.queryForObject(
-                "select count(*) from nhac_lich_tiem where ma_nguoi_dung = ? and tu_dong = 1 and thoi_gian_xoa is null",
-                Integer.class, nguoiDung.getMaNguoiDung());
+                "select count(*) from nhac_lich_tiem where ma_nguoi_dung = ? and tu_dong = ? and thoi_gian_xoa is null",
+                Integer.class, nguoiDung.getMaNguoiDung(), true);
     }
 
     private Long createReminder(Long maNguoiDung, String ghiChu) throws Exception {

@@ -23,8 +23,8 @@ public interface ThongTinDichBenhRepository extends JpaRepository<ThongTinDichBe
               and (:diaChi is null or lower(d.diaChi) like :diaChi)
               and (:loaiBenhDich is null or lower(d.loaiBenhDich) like :loaiBenhDich)
               and (:maVacXinPhong is null or v.maVacXin = :maVacXinPhong)
-              and (:tuNgay is null or d.thoiDiemKhaoSat >= :tuNgay)
-              and (:denNgay is null or d.thoiDiemKhaoSat <= :denNgay)
+              and (cast(:tuNgay as LocalDate) is null or d.thoiDiemKhaoSat >= :tuNgay)
+              and (cast(:denNgay as LocalDate) is null or d.thoiDiemKhaoSat <= :denNgay)
             """;
 
     @Query("""

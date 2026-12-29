@@ -15,6 +15,9 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
 /* ---------- 1. vai_tro ---------- */
+-- RoleDataInitializer da tao san 6 vai tro (ma ngau nhien) khi app khoi dong lan dau: xoa de chen lai voi ma co dinh.
+-- Neu DB da co tai khoan thi lenh nay loi khoa ngoai va ca script bi huy (chi chay tren DB rong).
+DELETE FROM vai_tro;
 SET IDENTITY_INSERT vai_tro ON;
 INSERT INTO vai_tro (ma_vai_tro, ten_vai_tro, mo_ta) VALUES
 (1, N'ADMIN',        N'Quản trị hệ thống'),

@@ -43,7 +43,7 @@ public class ThacMacTuVan extends AuditableEntity {
     @Column(name = "thoi_gian_tra_loi")
     private LocalDateTime thoiGianTraLoi;
 
-    @ColumnDefault("0")
+    @ColumnDefault("'false'")
     @Column(name = "la_cau_hoi_thuong_gap", nullable = false)
     private boolean laCauHoiThuongGap;
 

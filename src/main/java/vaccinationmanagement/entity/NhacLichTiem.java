@@ -40,7 +40,7 @@ public class NhacLichTiem extends AuditableEntity {
     @Column(name = "trang_thai_gui", length = 20)
     private TrangThaiGui trangThaiGui;
 
-    @ColumnDefault("0")
+    @ColumnDefault("'false'")
     @Column(name = "tu_dong", nullable = false)
     private boolean tuDong;
 

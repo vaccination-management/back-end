@@ -22,8 +22,8 @@ public interface PhanHoiSauTiemRepository extends JpaRepository<PhanHoiSauTiem, 
               and (:maNguoiDung is null or n.maNguoiDung = :maNguoiDung)
               and (:maVacXin is null or v.maVacXin = :maVacXin)
               and (:maLoKho is null or k.maLoKho = :maLoKho)
-              and (:tuThoiDiem is null or p.ngayGui >= :tuThoiDiem)
-              and (:truocThoiDiem is null or p.ngayGui < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or p.ngayGui >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or p.ngayGui < :truocThoiDiem)
             """;
 
     @Query("""

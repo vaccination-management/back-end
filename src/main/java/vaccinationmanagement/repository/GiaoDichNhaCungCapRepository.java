@@ -21,8 +21,8 @@ public interface GiaoDichNhaCungCapRepository extends JpaRepository<GiaoDichNhaC
               and (:keyword is null or lower(g.maHoaDon) like :keyword)
               and (:maNhaCungCap is null or n.maNhaCungCap = :maNhaCungCap)
               and (:maVacXin is null or v.maVacXin = :maVacXin)
-              and (:tuThoiDiem is null or g.ngayGiaoDich >= :tuThoiDiem)
-              and (:truocThoiDiem is null or g.ngayGiaoDich < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or g.ngayGiaoDich >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or g.ngayGiaoDich < :truocThoiDiem)
             """;
 
     @Query("""

@@ -6,6 +6,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record AppMailProperties(
         String from,
         String fromName,
-        String hotline
+        String hotline,
+        String brevoApiKey
 ) {
+
+    public boolean usesBrevoApi() {
+        return brevoApiKey != null && !brevoApiKey.isBlank();
+    }
 }
