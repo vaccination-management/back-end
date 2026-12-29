@@ -23,8 +23,8 @@ public interface NhacLichTiemRepository extends JpaRepository<NhacLichTiem, Long
               and (:trangThaiGui is null or r.trangThaiGui = :trangThaiGui)
               and (:tuDong is null or r.tuDong = :tuDong)
               and (:maNguoiDung is null or n.maNguoiDung = :maNguoiDung)
-              and (:tuThoiDiem is null or r.thoiGianGui >= :tuThoiDiem)
-              and (:truocThoiDiem is null or r.thoiGianGui < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or r.thoiGianGui >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or r.thoiGianGui < :truocThoiDiem)
               and (:keyword is null
                    or lower(n.hoTen) like :keyword
                    or n.soDienThoai like :keyword

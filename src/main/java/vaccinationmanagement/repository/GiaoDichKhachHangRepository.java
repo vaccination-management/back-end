@@ -24,8 +24,8 @@ public interface GiaoDichKhachHangRepository extends JpaRepository<GiaoDichKhach
                    or n.soDienThoai like :keyword)
               and (:maNguoiDung is null or n.maNguoiDung = :maNguoiDung)
               and (:maVacXin is null or v.maVacXin = :maVacXin)
-              and (:tuThoiDiem is null or g.ngayGiaoDich >= :tuThoiDiem)
-              and (:truocThoiDiem is null or g.ngayGiaoDich < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or g.ngayGiaoDich >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or g.ngayGiaoDich < :truocThoiDiem)
             """;
 
     @Query("""

@@ -25,8 +25,8 @@ public interface LichTiemChungRepository extends JpaRepository<LichTiemChung, Lo
                    or lower(v.phongTriBenh) like :keyword
                    or lower(l.diaDiem) like :keyword)
               and (:diaDiem is null or lower(l.diaDiem) like :diaDiem)
-              and (:tuThoiDiem is null or l.thoiGianTiem >= :tuThoiDiem)
-              and (:truocThoiDiem is null or l.thoiGianTiem < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or l.thoiGianTiem >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or l.thoiGianTiem < :truocThoiDiem)
             """;
 
     @Query("""

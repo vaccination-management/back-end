@@ -25,8 +25,8 @@ public interface DangKyTiemRepository extends JpaRepository<DangKyTiem, Long> {
               and (:maLichTiem is null or l.maLichTiem = :maLichTiem)
               and (:maNguoiDung is null or n.maNguoiDung = :maNguoiDung)
               and (:keyword is null or lower(n.hoTen) like :keyword or n.soDienThoai like :keyword)
-              and (:tuThoiDiem is null or d.ngayDangKy >= :tuThoiDiem)
-              and (:truocThoiDiem is null or d.ngayDangKy < :truocThoiDiem)
+              and (cast(:tuThoiDiem as LocalDateTime) is null or d.ngayDangKy >= :tuThoiDiem)
+              and (cast(:truocThoiDiem as LocalDateTime) is null or d.ngayDangKy < :truocThoiDiem)
             """;
 
     interface ScheduleBooking {
