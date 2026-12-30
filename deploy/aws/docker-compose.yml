@@ -1,0 +1,32 @@
+name: vaccination-api
+
+services:
+  backend:
+    build: ../..
+    env_file: .env
+    environment:
+      PORT: "8080"
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k
+    mem_limit: 768m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?Đặt DOMAIN trong deploy/aws/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:
